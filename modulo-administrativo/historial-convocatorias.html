@@ -1,5 +1,6 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
+  <!-- Bloque: Encabezado del documento (metadatos, título y recursos). -->
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -17,6 +18,7 @@
     <link rel="stylesheet" href="css/convocatorias.css" />
     <link rel="stylesheet" href="css/historial-convocatorias.css" />
   </head>
+  <!-- Bloque: Cuerpo principal de la página y su contenido visible. -->
   <body id="pagina-historial-convocatorias">
     <div class="main-wrapper">
       <div class="top-banner-box">
@@ -86,6 +88,7 @@
         </div>
       </div>
       <div id="alerta-historial" role="alert" aria-live="polite"></div>
+      <!-- Bloque: Sección funcional de contenido o controles. -->
       <section class="panel-itt-card mb-3" aria-label="Filtros del historial">
         <div class="panel-itt-header">
           <span><i class="fa-solid fa-filter me-2"></i>Filtros</span>
@@ -139,6 +142,7 @@
           </div>
         </div>
       </section>
+      <!-- Bloque: Sección funcional de contenido o controles. -->
       <section class="panel-itt-card mb-3" aria-label="Resumen de convocatoria">
         <div class="panel-itt-header">
           <span
@@ -156,6 +160,7 @@
           </div>
         </div>
       </section>
+      <!-- Bloque: Sección funcional de contenido o controles. -->
       <section class="panel-itt-card mb-4" aria-label="Registros históricos">
         <div class="panel-itt-header">
           <span
@@ -164,6 +169,7 @@
           ><span id="contador-registros"></span>
         </div>
         <div class="table-responsive">
+          <!-- Bloque: Tabla para listado/presentación de información. -->
           <table
             class="table table-hover align-middle mb-0"
             id="tabla-historial"
@@ -234,6 +240,7 @@
             </div>
           </div>
           <div class="table-responsive">
+            <!-- Bloque: Tabla para listado/presentación de información. -->
             <table class="table hc-tabla-comparativa">
               <thead>
                 <tr>
@@ -258,7 +265,11 @@
         </div>
       </div>
     </div>
+    <!-- Bloque: Bloque de script para lógica de cliente. -->
     <script src="js/app.js"></script>
+    <!-- Bloque: Bloque de script para lógica de cliente. -->
     <script src="js/historial-convocatorias.js"></script>
   </body>
 </html>
+
+

@@ -1,5 +1,6 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
+  <!-- Bloque: Encabezado del documento (metadatos, título y recursos). -->
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,6 +17,7 @@
     <link rel="stylesheet" href="css/administrativo.css" />
     <link rel="stylesheet" href="css/convocatorias.css" />
   </head>
+  <!-- Bloque: Cuerpo principal de la página y su contenido visible. -->
   <body id="pagina-listado-convocatorias">
     <div class="main-wrapper">
       <div class="top-banner-box">
@@ -86,6 +88,7 @@
             </a>
         </div>
       </div>
+      <!-- Bloque: Sección funcional de contenido o controles. -->
       <section class="panel-itt-card" aria-labelledby="titulo-tabla">
         <div class="panel-itt-header">
           <span id="titulo-tabla"
@@ -130,6 +133,7 @@
             role="alert"
           ></div>
           <div class="table-responsive">
+            <!-- Bloque: Tabla para listado/presentación de información. -->
             <table
               class="table table-hover table-bordered tabla-convocatorias"
               aria-label="Listado de convocatorias"
@@ -168,6 +172,7 @@
         </div>
       </section>
     </div>
+    <!-- Bloque: Pie de página con información institucional. -->
     <footer class="footer-blue-itt">
       <p class="fw-semibold">
         &copy; 2026 Instituto Tecnológico de Toluca &middot; Tecnológico
@@ -178,6 +183,7 @@
         Inscripción
       </p>
     </footer>
+    <!-- Bloque: Ventana/modal para consulta o edición de información. -->
     <dialog
       id="modalConvocatoria"
       class="admin-dialog"
@@ -247,11 +253,13 @@
       </div>
     </dialog>
 
+    <!-- Bloque: Ventana/modal para consulta o edición de información. -->
     <dialog id="modalEditarConvocatoria" class="admin-dialog admin-dialog--editar" aria-labelledby="tituloEditarConvocatoria">
       <div class="panel-itt-header">
         <span id="tituloEditarConvocatoria">Editar convocatoria</span>
         <button type="button" id="cerrarEditarSuperior" class="btn btn-sm btn-light" aria-label="Cerrar">&times;</button>
       </div>
+      <!-- Bloque: Formulario para captura/envío de datos de convocatoria. -->
       <form id="formEditarConvocatoria" class="dialog-content" novalidate>
         <div id="alertaEditar" class="alert alert-danger d-none" role="alert"></div>
         <div id="exitoEditar" class="alert alert-success d-none" role="status"></div>
@@ -285,7 +293,11 @@
         </div>
       </form>
     </dialog>
+    <!-- Bloque: Bloque de script para lógica de cliente. -->
     <script src="js/app.js"></script>
+    <!-- Bloque: Bloque de script para lógica de cliente. -->
     <script src="js/convocatorias-admin.js"></script>
   </body>
 </html>
+
+

@@ -1,5 +1,6 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
+<!-- Bloque: Encabezado del documento (metadatos, título y recursos). -->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,6 +13,7 @@
     <link rel="stylesheet" href="css/administrativo.css">
     <link rel="stylesheet" href="css/convocatorias.css">
 </head>
+<!-- Bloque: Cuerpo principal de la página y su contenido visible. -->
 <body id="pagina-convocatorias-admin">
     <div class="main-wrapper">
         <div class="top-banner-box">
@@ -101,6 +103,7 @@
                         </span>
                     </div>
 
+                    <!-- Bloque: Formulario para captura/envío de datos de convocatoria. -->
                     <form id="formConvocatoria" novalidate>
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
@@ -192,12 +195,15 @@
         </div>
     </div>
 
+    <!-- Bloque: Pie de página con información institucional. -->
     <footer class="footer-blue-itt">
         <p class="fw-semibold">&copy; 2026 Instituto Tecnológico de Toluca &middot; Tecnológico Nacional de México</p>
         <p class="small opacity-75">Subdirección Académica &middot; Sistema de Reducción de Monto de Inscripción</p>
     </footer>
 
+    <!-- Bloque: Bloque de script para lógica de cliente. -->
     <script src="js/app.js"></script>
+    <!-- Bloque: Bloque de script para lógica de cliente. -->
     <script>
         function mostrarAlerta(mensaje, tipo = 'danger') {
             const alerta = document.getElementById('alertaValidacion');

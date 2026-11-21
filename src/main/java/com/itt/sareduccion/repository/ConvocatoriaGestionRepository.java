@@ -1,4 +1,4 @@
-
+﻿
 package com.itt.sareduccion.repository;
 
 import java.math.BigDecimal;
@@ -18,6 +18,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 @Repository
+/** Bloque: Class ConvocatoriaGestionRepository - define la estructura y responsabilidades principales de esta clase/tipo. */
 public class ConvocatoriaGestionRepository {
 
     private static final String CREAR_CONVOCATORIA_CALL =
@@ -41,6 +42,7 @@ public class ConvocatoriaGestionRepository {
 
     private final JdbcTemplate jdbcTemplate;
 
+    // Bloque: Constructor ConvocatoriaGestionRepository - inicializa dependencias/estado de la clase.
     public ConvocatoriaGestionRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
@@ -416,6 +418,7 @@ public class ConvocatoriaGestionRepository {
         });
     }
 
+    // Bloque: Método fechaHistorial - implementa la lógica del proceso indicado.
     private static LocalDate fechaHistorial(ResultSet rs, int indice)
             throws SQLException {
         Date valor = rs.getDate(indice);
@@ -423,3 +426,5 @@ public class ConvocatoriaGestionRepository {
     }
 
 }
+
+

@@ -1,3 +1,4 @@
+﻿        /* Bloque: Reglas CSS para ':root' - define presentación y disposición visual. */
         :root {
             --itt-blue-primary: #337ab7;
             --itt-blue-dark: #286090;
@@ -7,6 +8,7 @@
             --itt-text-muted: #6c757d;
         }
 
+        /* Bloque: Reglas CSS para 'body' - define presentación y disposición visual. */
         body {
             background-color: var(--itt-bg-gray);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -50,6 +52,7 @@
             min-height: 48px;
         }
 
+        /* Bloque: Reglas CSS para '.nav-tabs-custom' - define presentación y disposición visual. */
         .nav-tabs-custom {
             display: flex;
             align-items: center;
@@ -57,6 +60,7 @@
             margin-bottom: -2px;
         }
 
+        /* Bloque: Reglas CSS para '.nav-tab-link' - define presentación y disposición visual. */
         .nav-tab-link {
             padding: 12px 18px;
             text-decoration: none;
@@ -70,11 +74,13 @@
             transition: all 0.15s ease;
         }
 
+        /* Bloque: Reglas CSS para '.nav-tab-link:hover' - define presentación y disposición visual. */
         .nav-tab-link:hover {
             color: var(--itt-blue-primary);
             background-color: #f8fbff;
         }
 
+        /* Bloque: Reglas CSS para '.nav-tab-link.active' - define presentación y disposición visual. */
         .nav-tab-link.active {
             background-color: var(--itt-blue-light);
             color: var(--itt-blue-primary);
@@ -82,6 +88,7 @@
             border-bottom: 3px solid var(--itt-blue-primary);
         }
 
+        /* Bloque: Reglas CSS para '.user-info-bar' - define presentación y disposición visual. */
         .user-info-bar {
             display: flex;
             align-items: center;
@@ -91,6 +98,7 @@
             padding: 6px 0;
         }
 
+        /* Bloque: Reglas CSS para '.btn-salir-top' - define presentación y disposición visual. */
         .btn-salir-top {
             background-color: #f8f9fa;
             border: 1px solid #ced4da;
@@ -104,6 +112,7 @@
             gap: 6px;
         }
 
+        /* Bloque: Reglas CSS para '.btn-salir-top:hover' - define presentación y disposición visual. */
         .btn-salir-top:hover {
             background-color: #e9ecef;
             color: #212529;
@@ -120,6 +129,7 @@
             margin-bottom: 4px;
         }
 
+        /* Bloque: Reglas CSS para '.page-subtitle-itt' - define presentación y disposición visual. */
         .page-subtitle-itt {
             color: #666666;
             font-size: 0.92rem;
@@ -136,6 +146,7 @@
             overflow: hidden;
         }
 
+        /* Bloque: Reglas CSS para '.panel-itt-header' - define presentación y disposición visual. */
         .panel-itt-header {
             background-color: var(--itt-blue-primary);
             color: #ffffff !important;
@@ -148,10 +159,12 @@
         }
 
         .panel-itt-header span,
+        /* Bloque: Reglas CSS para '.panel-itt-header i' - define presentación y disposición visual. */
         .panel-itt-header i {
             color: #ffffff !important;
         }
 
+        /* Bloque: Reglas CSS para '.panel-itt-body' - define presentación y disposición visual. */
         .panel-itt-body {
             padding: 20px;
         }
@@ -164,6 +177,7 @@
             background-color: #ffffff;
         }
 
+        /* Bloque: Reglas CSS para '.inner-box-title' - define presentación y disposición visual. */
         .inner-box-title {
             color: var(--itt-blue-primary);
             font-weight: 700;
@@ -171,6 +185,7 @@
             margin-bottom: 3px;
         }
 
+        /* Bloque: Reglas CSS para '.inner-box-subtitle' - define presentación y disposición visual. */
         .inner-box-subtitle {
             color: #777777;
             font-size: 0.85rem;
@@ -201,6 +216,7 @@
         }
 
         .form-control,
+        /* Bloque: Reglas CSS para '.form-select' - define presentación y disposición visual. */
         .form-select {
             border-color: #ced4da;
             font-size: 0.9rem;
@@ -209,11 +225,13 @@
         }
 
         .form-control:focus,
+        /* Bloque: Reglas CSS para '.form-select:focus' - define presentación y disposición visual. */
         .form-select:focus {
             border-color: var(--itt-blue-primary);
             box-shadow: 0 0 0 0.2rem rgba(51, 122, 183, 0.18);
         }
 
+        /* Bloque: Reglas CSS para '.help-caption-itt' - define presentación y disposición visual. */
         .help-caption-itt {
             color: #666666;
             font-size: 0.8rem;
@@ -234,11 +252,13 @@
             gap: 6px;
         }
 
+        /* Bloque: Reglas CSS para '.btn-blue-itt:hover' - define presentación y disposición visual. */
         .btn-blue-itt:hover {
             background-color: var(--itt-blue-dark);
             color: #ffffff;
         }
 
+        /* Bloque: Reglas CSS para '.btn-gray-itt' - define presentación y disposición visual. */
         .btn-gray-itt {
             background-color: #f1f3f5;
             border: 1px solid #ced4da;
@@ -252,6 +272,7 @@
             gap: 6px;
         }
 
+        /* Bloque: Reglas CSS para '.btn-gray-itt:hover' - define presentación y disposición visual. */
         .btn-gray-itt:hover {
             background-color: #e2e6ea;
             color: #212529;
@@ -264,12 +285,14 @@
             padding: 6px 14px;
         }
 
+        /* Bloque: Reglas CSS para '.btn-mode-active' - define presentación y disposición visual. */
         .btn-mode-active {
             background-color: var(--itt-blue-primary);
             color: #ffffff;
             border: 1px solid var(--itt-blue-dark);
         }
 
+        /* Bloque: Reglas CSS para '.btn-mode-inactive' - define presentación y disposición visual. */
         .btn-mode-inactive {
             background-color: #ffffff;
             color: var(--itt-blue-primary);
@@ -286,6 +309,7 @@
             font-size: 0.85rem;
         }
 
+        /* Bloque: Reglas CSS para '.footer-blue-itt p' - define presentación y disposición visual. */
         .footer-blue-itt p {
             margin: 2px 0;
             color: #ffffff !important;
@@ -308,6 +332,7 @@
 
         /* Adaptación para pantallas pequeñas */
         @media (max-width: 767px) {
+            /* Bloque: Reglas CSS para '.mode-switch-group' - define presentación y disposición visual. */
             .mode-switch-group {
                 margin-left: auto;
                 max-width: 100%;
@@ -331,6 +356,7 @@
     min-width: 0;
 }
 
+/* Bloque: Reglas CSS para '.convocatorias-page-heading .page-subtitle-itt' - define presentación y disposición visual. */
 .convocatorias-page-heading .page-subtitle-itt {
     margin-bottom: 0;
 }
@@ -353,11 +379,13 @@
 
 /* En pantallas pequeñas, colocar la navegación debajo */
 @media (max-width: 850px) {
+    /* Bloque: Reglas CSS para '.convocatorias-page-header' - define presentación y disposición visual. */
     .convocatorias-page-header {
         grid-template-columns: minmax(0, 1fr);
         row-gap: 12px;
     }
 
+    /* Bloque: Reglas CSS para '.convocatorias-page-header .mode-switch-group' - define presentación y disposición visual. */
     .convocatorias-page-header .mode-switch-group {
         justify-self: end;
         max-width: 100%;
@@ -365,6 +393,7 @@
         white-space: normal;
     }
 
+    /* Bloque: Reglas CSS para '.convocatorias-page-header .mode-switch-group .btn' - define presentación y disposición visual. */
     .convocatorias-page-header .mode-switch-group .btn {
         white-space: normal;
     }
@@ -378,16 +407,22 @@
     max-height: 75px;
 }
 
+/* Bloque: Reglas CSS para '.panel-itt-header .badge-mode-itt' - define presentación y disposición visual. */
 .panel-itt-header .badge-mode-itt {
     color: #286090 !important;
 }
 
 /* Consulta de convocatorias: tabla y modal */
 .tabla-convocatorias th{white-space:nowrap;background:#f1f6fa;color:#286090}
+/* Bloque: Reglas CSS para '.tabla-convocatorias td' - define presentación y disposición visual. */
 .tabla-convocatorias td{vertical-align:middle}
+/* Bloque: Reglas CSS para '.admin-dialog' - define presentación y disposición visual. */
 .admin-dialog{width:min(760px,calc(100% - 24px));max-width:760px;border:0;border-radius:8px;padding:0;box-shadow:0 14px 48px #0003}
+/* Bloque: Reglas CSS para '.admin-dialog::backdrop' - define presentación y disposición visual. */
 .admin-dialog::backdrop{background:rgba(0,0,0,.45)}
+/* Bloque: Reglas CSS para '.admin-dialog .dialog-content' - define presentación y disposición visual. */
 .admin-dialog .dialog-content{padding:20px}
+/* Bloque: Reglas CSS para '.dato-consulta' - define presentación y disposición visual. */
 .dato-consulta{background:#f8fafc;border:1px solid #dce3ea;border-radius:4px;padding:10px;min-height:42px;overflow-wrap:anywhere}
 
 
@@ -404,26 +439,32 @@
     white-space: nowrap;
 }
 
+/* Bloque: Reglas CSS para '.convocatoria-estado--activa' - define presentación y disposición visual. */
 .convocatoria-estado--activa {
     color: #17653b;
     background-color: #e7f5ec;
     border-color: #a9ddbd;
 }
 
+/* Bloque: Reglas CSS para '.convocatoria-estado--proxima' - define presentación y disposición visual. */
 .convocatoria-estado--proxima {
     color: #245d89;
     background-color: #eaf4fc;
     border-color: #b7d6ee;
 }
 
+/* Bloque: Reglas CSS para '.convocatoria-estado--cerrada' - define presentación y disposición visual. */
 .convocatoria-estado--cerrada {
     color: #555f69;
     background-color: #f0f1f3;
     border-color: #d2d7dc;
 }
 
+/* Bloque: Reglas CSS para '.convocatoria-estado--sin_definir' - define presentación y disposición visual. */
 .convocatoria-estado--sin_definir {
     color: #795b1b;
     background-color: #fff5df;
     border-color: #e9d49a;
 }
+
+

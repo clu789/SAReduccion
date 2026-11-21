@@ -1,4 +1,4 @@
-
+﻿
 'use strict';
 
 /* Etiquetas de las cuatro fechas, en el orden de la convocatoria */
@@ -9,11 +9,13 @@ const CAMPOS_FECHA = [
   { clave: 'aplicacion',   nombre: 'Límite de aplicación',   anterior: 'aplicacionAnterior',   nuevo: 'aplicacionNueva' },
 ];
 
+/* Bloque: Objeto/módulo PERIODOS - agrupa estado y funciones del componente. */
 const PERIODOS = { 1: 'Agosto-Diciembre', 2: 'Enero-Junio' };
 
 /* ─────────────────────────────────────────
    UTILIDADES DE FECHA
 ───────────────────────────────────────── */
+/* Bloque: Objeto/módulo Fecha - agrupa estado y funciones del componente. */
 const Fecha = {
   /* 'YYYY-MM-DD' o 'YYYY-MM-DDTHH:mm:ss' → Date local (sin desfase de zona) */
   parse(valor) {
@@ -24,21 +26,25 @@ const Fecha = {
     if (!a || !m || !d) return null;
     return new Date(a, m - 1, d, hh || 0, mm || 0, ss || 0);
   },
+  // Bloque: Método/función corta - ejecuta una operación específica del módulo.
   corta(valor) {
     const d = this.parse(valor);
     if (!d) return '—';
     return d.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
   },
+  // Bloque: Método/función larga - ejecuta una operación específica del módulo.
   larga(valor) {
     const d = this.parse(valor);
     if (!d) return '—';
     return d.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
   },
+  // Bloque: Método/función conHora - ejecuta una operación específica del módulo.
   conHora(valor) {
     const d = this.parse(valor);
     if (!d) return '—';
     return `${this.corta(valor)}, ${d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}`;
   },
+  // Bloque: Método/función difDias - ejecuta una operación específica del módulo.
   difDias(anterior, nuevo) {
     const previo = this.parse(anterior);
     const posterior = this.parse(nuevo);
@@ -46,6 +52,7 @@ const Fecha = {
     const ms = posterior - previo;
     return Math.round(ms / 86400000);
   },
+  // Bloque: Método/función soloDia - ejecuta una operación específica del módulo.
   soloDia(valor) {
     return String(valor || '').slice(0, 10);
   },
@@ -54,11 +61,13 @@ const Fecha = {
 /* ─────────────────────────────────────────
    MÓDULO PRINCIPAL
 ───────────────────────────────────────── */
+/* Bloque: Objeto/módulo HistorialConvocatorias - agrupa estado y funciones del componente. */
 const HistorialConvocatorias = {
   convocatorias: [],
   registros: [],
   seleccionada: null,
 
+  // Bloque: Método/función init - ejecuta una operación específica del módulo.
   async init() {
     if (!await AuthSession.requireRole('ADMIN', 'login.html', '/solicitante/login.html')) return;
     AuthSession.bindLogout('login.html', 'alerta-historial');
@@ -66,6 +75,7 @@ const HistorialConvocatorias = {
     await this.cargarConvocatorias();
   },
 
+  // Bloque: Método/función enlazarEventos - ejecuta una operación específica del módulo.
   enlazarEventos() {
     document.getElementById('filtro-convocatoria')
       .addEventListener('change', (e) => this.cargarHistorial(Number(e.target.value)));
@@ -79,6 +89,7 @@ const HistorialConvocatorias = {
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.cerrarDetalle(); });
   },
 
+  // Bloque: Método/función cargarConvocatorias - ejecuta una operación específica del módulo.
   async cargarConvocatorias() {
     const select = document.getElementById('filtro-convocatoria');
     try {
@@ -102,6 +113,7 @@ const HistorialConvocatorias = {
     }
   },
 
+  // Bloque: Método/función cargarHistorial - ejecuta una operación específica del módulo.
   async cargarHistorial(idConvocatoria) {
     const id = Number(idConvocatoria);
     this.seleccionada = this.convocatorias.find(c => Number(c.idConvocatoria) === id) || null;
@@ -134,10 +146,12 @@ const HistorialConvocatorias = {
     return `${c.idConvocatoria} · ${PERIODOS[c.periodo] || 'Periodo ' + c.periodo} ${c.anio} · ${this.estadoTexto(c.estado)}`;
   },
 
+  // Bloque: Método/función estadoTexto - ejecuta una operación específica del módulo.
   estadoTexto(estado) {
     return ({ ACTIVA: 'Activa', PROXIMA: 'Próxima', CERRADA: 'Cerrada', SIN_DEFINIR: 'Sin definir' })[estado] || 'Sin definir';
   },
 
+  // Bloque: Método/función escapar - ejecuta una operación específica del módulo.
   escapar(valor) {
     return String(valor ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   },
@@ -165,6 +179,7 @@ const HistorialConvocatorias = {
     estado.textContent = this.estadoTexto(c.estado);
     estado.className = `hc-estado-conv ${(c.estado || 'SIN_DEFINIR').toLowerCase()}`;
 
+    /* Bloque: Objeto/módulo vigentes - agrupa estado y funciones del componente. */
     const vigentes = {
       inicio: c.fechaInicio, fin: c.fechaFin,
       autorizacion: c.fechaLimiteAutorizacion, aplicacion: c.fechaLimiteAplicacion,
@@ -295,6 +310,7 @@ const HistorialConvocatorias = {
   },
 
   alerta(tipo, mensaje) {
+    /* Bloque: Objeto/módulo iconos - agrupa estado y funciones del componente. */
     const iconos = { info: 'fa-info-circle', exito: 'fa-check-circle', advertencia: 'fa-exclamation-triangle', error: 'fa-times-circle' };
     const el = document.getElementById('alerta-historial');
     el.replaceChildren();
@@ -307,3 +323,5 @@ const HistorialConvocatorias = {
 };
 
 document.addEventListener('DOMContentLoaded', () => HistorialConvocatorias.init());
+
+

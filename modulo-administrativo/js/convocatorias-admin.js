@@ -1,6 +1,7 @@
-
+﻿
 'use strict';
 
+/* Bloque: Objeto/módulo ListadoConvocatorias - agrupa estado y funciones del componente. */
 const ListadoConvocatorias = {
   registros: [],
   versionDetalle: 0,
@@ -8,6 +9,7 @@ const ListadoConvocatorias = {
   editando: null,
   guardando: false,
 
+  // Bloque: Método/función iniciar - ejecuta una operación específica del módulo.
   async iniciar() {
     const autorizado = await AuthSession.requireRole(
       'ADMIN',
@@ -46,6 +48,7 @@ const ListadoConvocatorias = {
 
     const modal = document.getElementById('modalConvocatoria');
 
+    // Bloque: Función cerrar - implementa la lógica de esta rutina.
     const cerrar = () => {
       ++this.versionDetalle;
       modal.close();
@@ -63,6 +66,7 @@ const ListadoConvocatorias = {
 
     const modalEditar = document.getElementById('modalEditarConvocatoria');
 
+    // Bloque: Función cerrarEditar - implementa la lógica de esta rutina.
     const cerrarEditar = () => {
       if (this.guardando) return;
       ++this.versionEditar;
@@ -410,6 +414,7 @@ const ListadoConvocatorias = {
         m => Number(m.idTipoSolicitud) === 2
       );
 
+      /* Bloque: Objeto/módulo datos - agrupa estado y funciones del componente. */
       const datos = {
         detPeriodo: this.periodo(c.periodo),
         detAnio: c.anio,
@@ -539,6 +544,7 @@ const ListadoConvocatorias = {
         this.indicadorEstado(c.estado)
       );
 
+      /* Bloque: Objeto/módulo valores - agrupa estado y funciones del componente. */
       const valores = {
         editarInicio: c.fechaInicio,
         editarFin: c.fechaFin,
@@ -633,6 +639,7 @@ const ListadoConvocatorias = {
     const valor = campo =>
       document.getElementById(campo).value;
 
+    /* Bloque: Objeto/módulo datos - agrupa estado y funciones del componente. */
     const datos = {
       fechaInicio: permisoFechas
         ? valor('editarInicio')
@@ -786,3 +793,5 @@ document.addEventListener('DOMContentLoaded', () => {
     ListadoConvocatorias.iniciar();
   }
 });
+
+

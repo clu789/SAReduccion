@@ -1,3 +1,4 @@
+﻿/* Bloque: Reglas CSS para '.hc-subtitulo' - define presentación y disposición visual. */
 .hc-subtitulo {
   margin: -6px 0 18px;
   font-size: 0.88rem;
@@ -9,6 +10,7 @@
   align-items: flex-end;
 }
 
+/* Bloque: Reglas CSS para '.hc-filtro' - define presentación y disposición visual. */
 .hc-filtro {
   display: flex;
   flex-direction: column;
@@ -16,10 +18,12 @@
   min-width: 140px;
 }
 
+/* Bloque: Reglas CSS para '#filtro-administrador' - define presentación y disposición visual. */
 #filtro-administrador {
   max-width: 210px;
 }
 
+/* Bloque: Reglas CSS para '.hc-filtro label' - define presentación y disposición visual. */
 .hc-filtro label {
   font-size: 0.72rem;
   font-weight: 700;
@@ -28,16 +32,19 @@
   letter-spacing: 0.04em;
 }
 
+/* Bloque: Reglas CSS para '.hc-filtro .form-control-itt' - define presentación y disposición visual. */
 .hc-filtro .form-control-itt {
   height: 34px;
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
+/* Bloque: Reglas CSS para '.hc-filtro:first-child' - define presentación y disposición visual. */
 .hc-filtro:first-child {
   min-width: 230px;
 }
 
+/* Bloque: Reglas CSS para '.hc-btn-limpiar' - define presentación y disposición visual. */
 .hc-btn-limpiar {
   height: 34px;
   margin-left: auto;
@@ -50,6 +57,7 @@
   gap: 8px;
 }
 
+/* Bloque: Reglas CSS para '.hc-estado-conv' - define presentación y disposición visual. */
 .hc-estado-conv {
   margin-left: auto;
   font-size: 0.72rem;
@@ -60,15 +68,18 @@
   letter-spacing: 0.03em;
 }
 
+/* Bloque: Reglas CSS para '.hc-estado-conv.activa' - define presentación y disposición visual. */
 .hc-estado-conv.activa {
   background: #d4edda;
   color: #155724;
 }
+/* Bloque: Reglas CSS para '.hc-estado-conv.cerrada' - define presentación y disposición visual. */
 .hc-estado-conv.cerrada {
   background: #e2e3e5;
   color: #383d41;
 }
 
+/* Bloque: Reglas CSS para '.hc-fechas-vigentes' - define presentación y disposición visual. */
 .hc-fechas-vigentes {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -76,12 +87,15 @@
   margin-bottom: 14px;
 }
 
+/* Bloque: Directiva @media (max-width: 800px) - define estilos responsivos/animaciones. */
 @media (max-width: 800px) {
+  /* Bloque: Reglas CSS para '.hc-fechas-vigentes' - define presentación y disposición visual. */
   .hc-fechas-vigentes {
     grid-template-columns: 1fr 1fr;
   }
 }
 
+/* Bloque: Reglas CSS para '.hc-fecha-card' - define presentación y disposición visual. */
 .hc-fecha-card {
   border: 1px solid var(--itt-gris-borde);
   border-radius: 6px;
@@ -90,6 +104,7 @@
   position: relative;
 }
 
+/* Bloque: Reglas CSS para '.hc-fecha-card .hc-fecha-paso' - define presentación y disposición visual. */
 .hc-fecha-card .hc-fecha-paso {
   font-size: 0.68rem;
   font-weight: 700;
@@ -98,18 +113,21 @@
   letter-spacing: 0.04em;
 }
 
+/* Bloque: Reglas CSS para '.hc-fecha-card .hc-fecha-nombre' - define presentación y disposición visual. */
 .hc-fecha-card .hc-fecha-nombre {
   font-size: 0.78rem;
   color: var(--itt-texto-claro);
   margin: 2px 0 4px;
 }
 
+/* Bloque: Reglas CSS para '.hc-fecha-card .hc-fecha-valor' - define presentación y disposición visual. */
 .hc-fecha-card .hc-fecha-valor {
   font-size: 1rem;
   font-weight: 700;
   color: var(--itt-texto);
 }
 
+/* Bloque: Reglas CSS para '.hc-fecha-card .hc-fecha-cambios' - define presentación y disposición visual. */
 .hc-fecha-card .hc-fecha-cambios {
   position: absolute;
   top: 8px;
@@ -119,6 +137,7 @@
   color: var(--itt-naranja);
 }
 
+/* Bloque: Reglas CSS para '.hc-resumen-meta' - define presentación y disposición visual. */
 .hc-resumen-meta {
   display: flex;
   flex-wrap: wrap;
@@ -127,6 +146,7 @@
   color: var(--itt-texto-claro);
 }
 
+/* Bloque: Reglas CSS para '.hc-resumen-meta i' - define presentación y disposición visual. */
 .hc-resumen-meta i {
   margin-right: 4px;
 }
@@ -139,26 +159,31 @@
   opacity: 0.85;
 }
 
+/* Bloque: Reglas CSS para '.hc-tabla-scroll' - define presentación y disposición visual. */
 .hc-tabla-scroll {
   min-height: 220px;
 }
 
+/* Bloque: Reglas CSS para '#tabla-historial tbody td' - define presentación y disposición visual. */
 #tabla-historial tbody td {
   vertical-align: middle;
 }
 
+/* Bloque: Reglas CSS para '.hc-admin-id' - define presentación y disposición visual. */
 .hc-admin-id {
   display: block;
   font-size: 0.74rem;
   color: var(--itt-texto-claro);
 }
 
+/* Bloque: Reglas CSS para '.hc-chips' - define presentación y disposición visual. */
 .hc-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
+/* Bloque: Reglas CSS para '.hc-chip' - define presentación y disposición visual. */
 .hc-chip {
   display: inline-flex;
   align-items: center;
@@ -173,17 +198,20 @@
   white-space: nowrap;
 }
 
+/* Bloque: Reglas CSS para '.hc-chip .hc-chip-dif' - define presentación y disposición visual. */
 .hc-chip .hc-chip-dif {
   font-weight: 700;
   opacity: 0.8;
 }
 
+/* Bloque: Reglas CSS para '.hc-vacio' - define presentación y disposición visual. */
 .hc-vacio {
   padding: 36px 16px !important;
   text-align: center !important;
   color: var(--itt-texto-claro);
 }
 
+/* Bloque: Reglas CSS para '.hc-vacio i' - define presentación y disposición visual. */
 .hc-vacio i {
   display: block;
   font-size: 1.8rem;
@@ -197,6 +225,7 @@
   border: 1px solid #dddddd;
 }
 
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-tabla-comparativa thead th' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-tabla-comparativa thead th {
   background: #d9edf7;
   color: #333;
@@ -205,38 +234,46 @@
   font-weight: 700;
 }
 
+/* Bloque: Reglas CSS para '.hc-tabla-comparativa td' - define presentación y disposición visual. */
 .hc-tabla-comparativa td {
   padding: 8px 10px;
 }
 
+/* Bloque: Reglas CSS para '.hc-tabla-comparativa tr.hc-sin-cambio td' - define presentación y disposición visual. */
 .hc-tabla-comparativa tr.hc-sin-cambio td {
   color: #9a9a9a;
 }
 
+/* Bloque: Reglas CSS para '.hc-tabla-comparativa tr.hc-con-cambio' - define presentación y disposición visual. */
 .hc-tabla-comparativa tr.hc-con-cambio {
   background: #fffaf3 !important;
 }
 
+/* Bloque: Reglas CSS para '.hc-tabla-comparativa tr.hc-con-cambio td:first-child' - define presentación y disposición visual. */
 .hc-tabla-comparativa tr.hc-con-cambio td:first-child {
   font-weight: 700;
 }
 
+/* Bloque: Reglas CSS para '.hc-valor-anterior' - define presentación y disposición visual. */
 .hc-valor-anterior {
   text-decoration: line-through;
   color: #b73c39;
 }
 
+/* Bloque: Reglas CSS para '.hc-valor-nuevo' - define presentación y disposición visual. */
 .hc-valor-nuevo {
   font-weight: 700;
   color: #1e7a3c;
 }
 
+/* Bloque: Reglas CSS para '.hc-flecha' - define presentación y disposición visual. */
 .hc-flecha {
   text-align: center;
   color: var(--itt-texto-claro);
   width: 30px;
 }
 
+/* Bloque: Reglas CSS para '.hc-dif-dias' - define presentación y disposición visual. */
 .hc-dif-dias {
   display: inline-block;
   margin-left: 6px;
@@ -249,35 +286,44 @@
 #pagina-historial-convocatorias .hc-estado-conv {
   margin-left: auto;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-estado-conv.proxima' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-estado-conv.proxima {
   background: #fff3cd;
   color: #664d03;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-estado-conv.sin_definir' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-estado-conv.sin_definir {
   background: #e9ecef;
   color: #495057;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-estado-conv.activa' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-estado-conv.activa {
   background: #d1e7dd;
   color: #0f5132;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-estado-conv.cerrada' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-estado-conv.cerrada {
   background: #e2e3e5;
   color: #41464b;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-fechas-vigentes' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-fechas-vigentes {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-fecha-card' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-fecha-card {
   min-width: 0;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-fecha-valor' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-fecha-valor {
   overflow-wrap: anywhere;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias #tabla-historial th' - define presentación y disposición visual. */
 #pagina-historial-convocatorias #tabla-historial th {
   background: #eaf4fc;
   color: #333;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-modal-overlay' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-modal-overlay {
   position: fixed;
   inset: 0;
@@ -288,9 +334,11 @@
   justify-content: center;
   padding: 18px;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-modal-overlay.activo' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-modal-overlay.activo {
   display: flex;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-modal-box' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-modal-box {
   background: #fff;
   border-radius: 9px;
@@ -299,6 +347,7 @@
   overflow: auto;
   box-shadow: 0 12px 45px #0003;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-modal-header' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-modal-header {
   display: flex;
   align-items: center;
@@ -307,10 +356,12 @@
   background: #337ab7;
   color: #fff;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-modal-header h3' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-modal-header h3 {
   font-size: 1.1rem;
   margin: 0;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-modal-close' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-modal-close {
   background: none;
   border: 0;
@@ -318,46 +369,56 @@
   font-size: 1.7rem;
   line-height: 1;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-modal-body' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-modal-body {
   padding: 20px;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-modal-footer' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-modal-footer {
   display: flex;
   justify-content: flex-end;
   padding: 12px 20px;
   border-top: 1px solid #ddd;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-detalle-grid' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-detalle-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 20px;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-detalle-grid strong' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-detalle-grid strong {
   display: block;
   font-size: 0.8rem;
   color: #666;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-chip' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-chip {
   background: #eaf4fc;
   color: #286090;
   border-color: #b6d7ef;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-vacio' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-vacio {
   padding: 32px !important;
   text-align: center;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-tabla-comparativa tr.hc-con-cambio' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-tabla-comparativa tr.hc-con-cambio {
   background: #f5faff;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-valor-anterior' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-valor-anterior {
   text-decoration: line-through;
   color: #b73c39;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-valor-nuevo' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .hc-valor-nuevo {
   color: #1e7a3c;
   font-weight: 700;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .spinner-overlay' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .spinner-overlay {
   display: none;
   position: fixed;
@@ -367,9 +428,11 @@
   align-items: center;
   justify-content: center;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .spinner-overlay.activo' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .spinner-overlay.activo {
   display: flex;
 }
+/* Bloque: Reglas CSS para '#pagina-historial-convocatorias .spinner-ring' - define presentación y disposición visual. */
 #pagina-historial-convocatorias .spinner-ring {
   width: 40px;
   height: 40px;
@@ -378,19 +441,27 @@
   border-radius: 50%;
   animation: hc-spin 0.8s linear infinite;
 }
+/* Bloque: Directiva @keyframes hc-spin - define estilos responsivos/animaciones. */
 @keyframes hc-spin {
+  /* Bloque: Reglas CSS para 'to' - define presentación y disposición visual. */
   to {
     transform: rotate(360deg);
   }
 }
+/* Bloque: Directiva @media (max-width: 800px) - define estilos responsivos/animaciones. */
 @media (max-width: 800px) {
+  /* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-fechas-vigentes' - define presentación y disposición visual. */
   #pagina-historial-convocatorias .hc-fechas-vigentes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* Bloque: Directiva @media (max-width: 480px) - define estilos responsivos/animaciones. */
 @media (max-width: 480px) {
   #pagina-historial-convocatorias .hc-fechas-vigentes,
+  /* Bloque: Reglas CSS para '#pagina-historial-convocatorias .hc-detalle-grid' - define presentación y disposición visual. */
   #pagina-historial-convocatorias .hc-detalle-grid {
     grid-template-columns: 1fr;
   }
 }
+
+

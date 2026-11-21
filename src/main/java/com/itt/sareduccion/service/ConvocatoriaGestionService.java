@@ -1,4 +1,4 @@
-
+﻿
 package com.itt.sareduccion.service;
 
 import java.math.BigDecimal;
@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import com.itt.sareduccion.repository.ConvocatoriaGestionRepository;
 
 @Service
+/** Bloque: Class ConvocatoriaGestionService - define la estructura y responsabilidades principales de esta clase/tipo. */
 public class ConvocatoriaGestionService {
 
     private final ConvocatoriaGestionRepository repository;
@@ -50,6 +51,7 @@ public class ConvocatoriaGestionService {
         }
     }
 
+    // Bloque: Método calcularEstado - implementa la lógica del proceso indicado.
     private String calcularEstado(LocalDate inicio, LocalDate fin, LocalDate hoy) {
         if (inicio == null || fin == null || inicio.isAfter(fin)) {
             return "SIN_DEFINIR";
@@ -253,6 +255,7 @@ public class ConvocatoriaGestionService {
         }
     }
 
+    // Bloque: Método validarMonto - implementa la lógica del proceso indicado.
     private void validarMonto(BigDecimal monto, String tipo) {
         if (monto == null
                 || monto.signum() < 0
@@ -353,3 +356,5 @@ public class ConvocatoriaGestionService {
         return null;
     }
 }
+
+

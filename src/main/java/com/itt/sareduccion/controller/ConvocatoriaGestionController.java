@@ -1,4 +1,4 @@
-
+﻿
 package com.itt.sareduccion.controller;
 
 import java.math.BigDecimal;
@@ -30,6 +30,7 @@ import com.itt.sareduccion.service.ReglaNegocioException;
 
 @RestController
 @RequestMapping("/api/admin/convocatorias")
+/** Bloque: Class ConvocatoriaGestionController - define la estructura y responsabilidades principales de esta clase/tipo. */
 public class ConvocatoriaGestionController {
 
     private final ConvocatoriaGestionService service;
@@ -247,6 +248,7 @@ public class ConvocatoriaGestionController {
                 .body(respuesta);
     }
 
+    /** Bloque: Class CrearConvocatoriaRequest - define la estructura y responsabilidades principales de esta clase/tipo. */
     public static class CrearConvocatoriaRequest {
 
         private Integer periodo;
@@ -260,38 +262,47 @@ public class ConvocatoriaGestionController {
         private BigDecimal montoTrabajador;
         private BigDecimal montoHomologado;
 
+        // Bloque: Método getPeriodo - implementa la lógica del proceso indicado.
         public Integer getPeriodo() {
             return periodo;
         }
 
+        // Bloque: Método setPeriodo - implementa la lógica del proceso indicado.
         public void setPeriodo(Integer periodo) {
             this.periodo = periodo;
         }
 
+        // Bloque: Método getAnio - implementa la lógica del proceso indicado.
         public Integer getAnio() {
             return anio;
         }
 
+        // Bloque: Método setAnio - implementa la lógica del proceso indicado.
         public void setAnio(Integer anio) {
             this.anio = anio;
         }
 
+        // Bloque: Método getFechaInicio - implementa la lógica del proceso indicado.
         public LocalDate getFechaInicio() {
             return fechaInicio;
         }
 
+        // Bloque: Método setFechaInicio - implementa la lógica del proceso indicado.
         public void setFechaInicio(LocalDate fechaInicio) {
             this.fechaInicio = fechaInicio;
         }
 
+        // Bloque: Método getFechaFin - implementa la lógica del proceso indicado.
         public LocalDate getFechaFin() {
             return fechaFin;
         }
 
+        // Bloque: Método setFechaFin - implementa la lógica del proceso indicado.
         public void setFechaFin(LocalDate fechaFin) {
             this.fechaFin = fechaFin;
         }
 
+        // Bloque: Método getFechaLimiteAutorizacion - implementa la lógica del proceso indicado.
         public LocalDate getFechaLimiteAutorizacion() {
             return fechaLimiteAutorizacion;
         }
@@ -302,6 +313,7 @@ public class ConvocatoriaGestionController {
                     fechaLimiteAutorizacion;
         }
 
+        // Bloque: Método getFechaLimiteAplicacion - implementa la lógica del proceso indicado.
         public LocalDate getFechaLimiteAplicacion() {
             return fechaLimiteAplicacion;
         }
@@ -312,6 +324,7 @@ public class ConvocatoriaGestionController {
                     fechaLimiteAplicacion;
         }
 
+        // Bloque: Método getMontoTrabajador - implementa la lógica del proceso indicado.
         public BigDecimal getMontoTrabajador() {
             return montoTrabajador;
         }
@@ -321,6 +334,7 @@ public class ConvocatoriaGestionController {
             this.montoTrabajador = montoTrabajador;
         }
 
+        // Bloque: Método getMontoHomologado - implementa la lógica del proceso indicado.
         public BigDecimal getMontoHomologado() {
             return montoHomologado;
         }
@@ -331,6 +345,7 @@ public class ConvocatoriaGestionController {
         }
     }
 
+    /** Bloque: Class ActualizarConvocatoriaRequest - define la estructura y responsabilidades principales de esta clase/tipo. */
     public static class ActualizarConvocatoriaRequest {
         private LocalDate fechaInicio;
         private LocalDate fechaFin;
@@ -339,18 +354,32 @@ public class ConvocatoriaGestionController {
         private BigDecimal montoTrabajador;
         private BigDecimal montoHomologado;
 
+        // Bloque: Método getFechaInicio - implementa la lógica del proceso indicado.
         public LocalDate getFechaInicio() { return fechaInicio; }
+        // Bloque: Método setFechaInicio - implementa la lógica del proceso indicado.
         public void setFechaInicio(LocalDate value) { this.fechaInicio = value; }
+        // Bloque: Método getFechaFin - implementa la lógica del proceso indicado.
         public LocalDate getFechaFin() { return fechaFin; }
+        // Bloque: Método setFechaFin - implementa la lógica del proceso indicado.
         public void setFechaFin(LocalDate value) { this.fechaFin = value; }
+        // Bloque: Método getFechaLimiteAutorizacion - implementa la lógica del proceso indicado.
         public LocalDate getFechaLimiteAutorizacion() { return fechaLimiteAutorizacion; }
+        // Bloque: Método setFechaLimiteAutorizacion - implementa la lógica del proceso indicado.
         public void setFechaLimiteAutorizacion(LocalDate value) { this.fechaLimiteAutorizacion = value; }
+        // Bloque: Método getFechaLimiteAplicacion - implementa la lógica del proceso indicado.
         public LocalDate getFechaLimiteAplicacion() { return fechaLimiteAplicacion; }
+        // Bloque: Método setFechaLimiteAplicacion - implementa la lógica del proceso indicado.
         public void setFechaLimiteAplicacion(LocalDate value) { this.fechaLimiteAplicacion = value; }
+        // Bloque: Método getMontoTrabajador - implementa la lógica del proceso indicado.
         public BigDecimal getMontoTrabajador() { return montoTrabajador; }
+        // Bloque: Método setMontoTrabajador - implementa la lógica del proceso indicado.
         public void setMontoTrabajador(BigDecimal value) { this.montoTrabajador = value; }
+        // Bloque: Método getMontoHomologado - implementa la lógica del proceso indicado.
         public BigDecimal getMontoHomologado() { return montoHomologado; }
+        // Bloque: Método setMontoHomologado - implementa la lógica del proceso indicado.
         public void setMontoHomologado(BigDecimal value) { this.montoHomologado = value; }
     }
 
 }
+
+
