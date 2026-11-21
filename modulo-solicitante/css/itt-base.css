@@ -536,3 +536,4 @@ a:hover { text-decoration: underline; color: var(--itt-azul); }
   .stepper { flex-direction: column; align-items: flex-start; gap: 10px; }
   .step-linea { display: none; }
 }
+

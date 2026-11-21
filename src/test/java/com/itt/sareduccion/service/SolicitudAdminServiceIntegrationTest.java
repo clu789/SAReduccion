@@ -92,3 +92,4 @@ class SolicitudAdminServiceIntegrationTest {
                 () -> solicitudAdminService.rechazar(idAdministrador, 1L, "  "));
     }
 }
+

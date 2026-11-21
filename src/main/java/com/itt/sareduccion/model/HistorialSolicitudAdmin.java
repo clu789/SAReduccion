@@ -58,3 +58,4 @@ public final class HistorialSolicitudAdmin {
         return fechaRegistro;
     }
 }
+

@@ -125,3 +125,4 @@ SELECT GRANTEE, PRIVILEGE FROM DBA_SYS_PRIVS
 
 PROMPT Script 03 finalizado. Siguiente: 04-crear-cuenta-tecnica.sql.
 EXIT SUCCESS
+

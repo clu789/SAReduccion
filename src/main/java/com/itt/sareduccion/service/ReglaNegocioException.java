@@ -13,3 +13,4 @@ public class ReglaNegocioException extends RuntimeException {
         super(message);
     }
 }
+

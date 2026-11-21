@@ -54,3 +54,4 @@ public final class ApplicantPrincipal implements SessionPrincipal {
         return anio;
     }
 }
+

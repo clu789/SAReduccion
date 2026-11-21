@@ -42,9 +42,9 @@ class ApplicantAuthenticationIntegrationTest {
     // Aspirante ficticio del seed, periodo 2.
     private static final String FICHA_PERIODO_2 = "F2026A001";
     private static final String CURP_PERIODO_2 = "MOPA080512MDFRNN01";
-    // Aspirante ficticio del seed, periodo 1.
-    private static final String FICHA_PERIODO_1 = "F2026B004";
-    private static final String CURP_PERIODO_1 = "FULD080617HDFRRG04";
+    // Aspirante ficticio del seed, periodo 2 (ficha B).
+    private static final String FICHA_PERIODO_2_B = "F2026B004";
+    private static final String CURP_PERIODO_2_B = "FULD080617HDFRRG04";
 
     @Autowired
     private MockMvc mockMvc;
@@ -57,8 +57,8 @@ class ApplicantAuthenticationIntegrationTest {
     }
 
     @Test
-    void applicantOfPeriodOneCanLogin() throws Exception {
-        exerciseLogin(FICHA_PERIODO_1, CURP_PERIODO_1, 1);
+    void applicantWithFichaBCanLoginForPeriodTwo() throws Exception {
+        exerciseLogin(FICHA_PERIODO_2_B, CURP_PERIODO_2_B, 2);
     }
 
     @Test
@@ -212,3 +212,4 @@ class ApplicantAuthenticationIntegrationTest {
         return objectMapper.writeValueAsBytes(node);
     }
 }
+

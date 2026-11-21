@@ -47,3 +47,4 @@ END;
 GRANT CREATE SESSION TO &&ORACLE_BACKEND_USER;
 PROMPT Cuenta tecnica creada/verificada; no se alteraron tablas ni datos.
 EXIT SUCCESS
+

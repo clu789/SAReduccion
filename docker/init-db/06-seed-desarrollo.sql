@@ -376,3 +376,4 @@ SELECT e.nombre,COUNT(*) total FROM Solicitudes s
  GROUP BY e.nombre ORDER BY e.nombre;
 PROMPT Seed de demostracion finalizado. Convocatorias con IDs 900001 y 900002.
 EXIT SUCCESS
+

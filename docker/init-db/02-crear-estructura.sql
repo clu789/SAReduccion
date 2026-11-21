@@ -1085,3 +1085,4 @@ WHERE STATUS <> 'VALID';
 
 PROMPT Fin de 02-crear-estructura.sql. Revisar el resultado antes de continuar.
 EXIT SUCCESS
+
