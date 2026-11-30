@@ -225,6 +225,14 @@ public class ConvocatoriaGestionController {
                 principal.getIdentity(), idConvocatoria));
     }
 
+    /**
+     * GET /api/admin/convocatorias/{idConvocatoria}/historial-montos (Equipo 4)
+     * Devuelve el historial de cambios de montos oficiales de la convocatoria.
+     *   401: no hay sesion o el usuario no es administrador.
+     *   400: el id de la convocatoria no es valido.
+     *   200: lista JSON (ver ConvocatoriaGestionRepository.listarHistorialMontos).
+     * Es solo consulta, por eso no exige token CSRF.
+     */
         @GetMapping("/{idConvocatoria}/historial-montos")
         public ResponseEntity<?> listarHistorialMontos(
                 @PathVariable("idConvocatoria") Long idConvocatoria,

@@ -40,6 +40,7 @@ public class ConvocatoriaGestionRepository {
     private static final String LISTAR_HISTORIAL_CONVOCATORIA_CALL =
             "{call SA_REDUCCION.PKG_ADMINISTRADOR.listar_historial_convocatoria(?, ?, ?)}";
 
+    // Equipo 4: llamada JDBC al procedimiento que consulta el historial de montos.
     private static final String LISTAR_HISTORIAL_MONTOS_CALL =
         "{call SA_REDUCCION.PKG_ADMINISTRADOR.listar_historial_montos(?, ?, ?)}";
 
@@ -421,9 +422,20 @@ public class ConvocatoriaGestionRepository {
         });
     }
 
-    /** Historial de cambios de montos ordenado por Oracle (mas reciente primero). */
-        /** Historial de cambios de montos ordenado por Oracle (mas reciente primero). */
-/** Historial de cambios de montos ordenado por Oracle (mas reciente primero). */
+    /**
+     * Historial de cambios de montos oficiales de una convocatoria, ordenado
+     * por Oracle del mas reciente al mas antiguo (Equipo 4).
+     *
+     * Ejecuta PKG_ADMINISTRADOR.listar_historial_montos, lee el REF_CURSOR y
+     * convierte cada fila en un Map con las claves que recibe el frontend:
+     * idHistorialMonto, idConvocatoria, idTipoSolicitud, nombreTipoSolicitud,
+     * idAdministrador, administradorNombre, fechaRegistro, montoAnterior y
+     * montoNuevo.
+     *
+     * @param idAdministrador administrador de la sesion que consulta
+     * @param idConvocatoria  convocatoria de la que se quiere el historial
+     * @return lista de cambios; vacia si la convocatoria no tiene cambios
+     */
     public List< Map< String, Object > > listarHistorialMontos(
             String idAdministrador, Long idConvocatoria) {
         return jdbcTemplate.execute(

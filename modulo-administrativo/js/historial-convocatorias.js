@@ -64,7 +64,7 @@ const Fecha = {
 const HistorialConvocatorias = {
   convocatorias: [],
   registros: [],
-  registrosMontos: [],
+  registrosMontos: [], // Equipo 4: historial de montos de la convocatoria seleccionada
   seleccionada: null,
 
   // Bloque: Método/función init - ejecuta una operación específica del módulo.
@@ -76,6 +76,7 @@ const HistorialConvocatorias = {
   },
 
   // Bloque: Método/función enlazarEventos - ejecuta una operación específica del módulo.
+  // Equipo 4: cada filtro redibuja la tabla de fechas y también la de montos.
   enlazarEventos() {
     document.getElementById('filtro-convocatoria')
       .addEventListener('change', (e) => this.cargarHistorial(Number(e.target.value)));
@@ -118,6 +119,9 @@ const HistorialConvocatorias = {
   },
 
   // Bloque: Método/función cargarHistorial - ejecuta una operación específica del módulo.
+  // Equipo 4: pide en paralelo (Promise.all) el historial de fechas y el de
+  // montos. versionCarga descarta respuestas viejas si el usuario cambia de
+  // convocatoria antes de que termine la carga.
   async cargarHistorial(idConvocatoria) {
     const id = Number(idConvocatoria);
     this.seleccionada = this.convocatorias.find(c => Number(c.idConvocatoria) === id) || null;
@@ -173,6 +177,8 @@ const HistorialConvocatorias = {
     return CAMPOS_FECHA.filter((f) => Fecha.soloDia(r[f.anterior]) !== Fecha.soloDia(r[f.nuevo]));
   },
 
+  // Equipo 4: junta los administradores de ambos historiales, para que el
+  // filtro incluya también a quienes solo cambiaron montos.
   llenarAdministradores() {
     const select = document.getElementById('filtro-administrador');
     const admins = new Map();
@@ -219,6 +225,7 @@ const HistorialConvocatorias = {
         </div>`;
     }).join('');
 
+    // Equipo 4: el total y la última modificación cuentan fechas y montos.
     const todosLosCambios = [...this.registros, ...this.registrosMontos];
     document.getElementById('resumen-total').textContent = todosLosCambios.length;
     const ultima = todosLosCambios.sort((a, b) => Fecha.parse(b.fechaRegistro) - Fecha.parse(a.fechaRegistro))[0];
@@ -286,13 +293,16 @@ const HistorialConvocatorias = {
     }).join('');
   },
 
-  /* ── Historial de montos ── */
+  /* ── Historial de montos (Equipo 4) ── */
+  // Da formato de moneda mexicana (ej. $1,500.00). Si no es número devuelve '—'.
   formatearMonto(valor) {
     const num = Number(valor);
     if (!Number.isFinite(num)) return '—';
     return num.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
   },
 
+  // Aplica los filtros de administrador y rango de fechas al historial de montos.
+  // El filtro "Fecha modificada" no aplica aquí: es solo del historial de fechas.
   filtrarMontos() {
     const admin = document.getElementById('filtro-administrador').value;
     const desde = document.getElementById('filtro-desde').value;
@@ -307,6 +317,10 @@ const HistorialConvocatorias = {
     });
   },
 
+  // Dibuja #tabla-historial-montos: actualiza el contador, muestra un mensaje
+  // si no hay registros o si ninguno coincide con los filtros, y pinta cada
+  // fila con el monto anterior tachado, el nuevo resaltado y la diferencia
+  // con signo (montoNuevo - montoAnterior).
   renderTablaMontos() {
     const tbody = document.querySelector('#tabla-historial-montos tbody');
     const contador = document.getElementById('contador-montos');
@@ -389,6 +403,7 @@ const HistorialConvocatorias = {
     document.getElementById('modal-cambio').classList.remove('activo');
   },
 
+  // Equipo 4: al limpiar filtros también se redibuja la tabla de montos.
   limpiarFiltros() {
     ['filtro-administrador', 'filtro-campo', 'filtro-desde', 'filtro-hasta']
       .forEach((id) => { document.getElementById(id).value = ''; });

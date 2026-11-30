@@ -237,6 +237,14 @@ CREATE TABLE Convocatorias_TipoSolicitudes (
     -- ------------------------------------------------------------------------
     -- TABLA HISTORIAL_MONTOS_CONVOCATORIA: conserva cambios confirmados de
     -- montos oficiales por tipo de solicitud. La creacion inicial no produce historial.
+    -- Equipo 4: cada fila guarda que convocatoria y tipo de solicitud cambio
+    -- (Hijo de trabajador / Hijo de homologado), que administrador lo hizo,
+    -- cuando, y los montos anterior y nuevo.
+    --   fk_hmc_cts   : solo tipos configurados en la convocatoria.
+    --   fk_hmc_admin : el administrador debe existir.
+    --   ck_hmc_montos: ningun monto puede ser negativo.
+    -- Las filas las inserta PKG_ADMINISTRADOR.actualizar_monto_oficial y se
+    -- consultan con PKG_ADMINISTRADOR.listar_historial_montos.
     -- ------------------------------------------------------------------------
     CREATE TABLE Historial_Montos_Convocatoria (
         id_historial_monto  NUMBER(10)    CONSTRAINT pk_historial_montos_conv PRIMARY KEY,
@@ -571,7 +579,9 @@ CREATE SEQUENCE seq_estatus_deducciones START WITH 6 INCREMENT BY 1;
 CREATE SEQUENCE seq_convocatorias START WITH 1 INCREMENT BY 1;
 CREATE SEQUENCE seq_historial_convocatorias START WITH 1 INCREMENT BY 1;
 
---Secuencia seq_historial_montos_conv 
+-- Secuencia seq_historial_montos_conv: genera los identificadores de
+-- Historial_Montos_Convocatoria (la usan trg_hist_montos_conv_bi y
+-- actualizar_monto_oficial).
 CREATE SEQUENCE seq_historial_montos_conv START WITH 1 INCREMENT BY 1;
 
 -- Secuencia seq_formularios: inicia en 3 porque este script inserta los ids 1 y 2.
@@ -670,6 +680,8 @@ BEGIN
 END;
 /
 -- TRIGGER trg_hist_montos_conv_bi: identificador del historial de montos.
+-- Antes de insertar, si id_historial_monto llega nulo le asigna el siguiente
+-- valor de seq_historial_montos_conv.
 CREATE OR REPLACE TRIGGER trg_hist_montos_conv_bi
 BEFORE INSERT ON Historial_Montos_Convocatoria FOR EACH ROW
 BEGIN
@@ -974,6 +986,9 @@ BEGIN
 END;
 /
 ---------------------------------------------------------------------------------------------
+-- TRIGGER trg_hist_montos_inmutable: el historial de montos es de solo
+-- lectura. Cualquier UPDATE o DELETE se rechaza con -20076, igual que
+-- trg_hist_convocatorias_inmutable en el historial de fechas.
 CREATE OR REPLACE TRIGGER trg_hist_montos_inmutable
 BEFORE UPDATE OR DELETE ON Historial_Montos_Convocatoria
 BEGIN

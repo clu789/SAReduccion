@@ -359,6 +359,8 @@ CREATE OR REPLACE PACKAGE PKG_ADMINISTRADOR AUTHID DEFINER AS
     p_resultado OUT SYS_REFCURSOR
   );
 
+   -- Equipo 4: consulta el historial de cambios de montos oficiales de una
+   -- convocatoria (ver implementacion en el cuerpo del paquete).
    PROCEDURE listar_historial_montos(
     p_id_administrador VARCHAR2,
     p_convocatoria NUMBER,
@@ -611,6 +613,18 @@ CREATE OR REPLACE PACKAGE BODY PKG_ADMINISTRADOR AS
    p_inicio,p_fin,p_limite_autorizacion,p_limite_aplicacion);
  EXCEPTION WHEN OTHERS THEN ROLLBACK TO sp_fechas; RAISE;
  END;
+ -- actualizar_monto_oficial: cambia el monto oficial de un tipo de solicitud
+ -- dentro de una convocatoria.
+ -- Equipo 4 (historial de montos):
+ --   1. Lee el monto actual con SELECT ... FOR UPDATE y lo guarda en
+ --      v_monto_anterior. FOR UPDATE bloquea la fila para que dos
+ --      administradores no la cambien al mismo tiempo.
+ --   2. Si el tipo no esta configurado en la convocatoria lanza -20887.
+ --   3. Actualiza el monto y, solo si realmente cambio
+ --      (v_monto_anterior <> p_monto), inserta el registro en
+ --      Historial_Montos_Convocatoria. Guardar el mismo monto no genera historial.
+ --   4. Ante cualquier error regresa a sp_monto: el monto y su historial se
+ --      guardan juntos o no se guarda ninguno.
  PROCEDURE actualizar_monto_oficial(p_id_administrador VARCHAR2,p_convocatoria NUMBER,p_tipo NUMBER,p_monto NUMBER) IS
   v_monto_anterior Convocatorias_TipoSolicitudes.monto_deduccion%TYPE;
  BEGIN
@@ -732,6 +746,13 @@ CREATE OR REPLACE PACKAGE BODY PKG_ADMINISTRADOR AS
       ORDER BY h.fecha_registro DESC,h.id_historial_convocatoria DESC;
   END;
 
+  -- listar_historial_montos (Equipo 4): devuelve en p_resultado el historial
+  -- de cambios de montos oficiales de una convocatoria.
+  --   - Valida que quien consulta sea administrador.
+  --   - Si la convocatoria no existe lanza -20915.
+  --   - Une Tipo_Solicitudes (nombre del tipo) y Administradores (nombre
+  --     completo) y ordena del cambio mas reciente al mas antiguo.
+  -- Lo usa ConvocatoriaGestionRepository.listarHistorialMontos.
   PROCEDURE listar_historial_montos(p_id_administrador VARCHAR2,p_convocatoria NUMBER,
     p_resultado OUT SYS_REFCURSOR) IS
     v_n NUMBER;

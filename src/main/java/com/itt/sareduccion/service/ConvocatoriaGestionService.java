@@ -255,6 +255,12 @@ public class ConvocatoriaGestionService {
         }
     }
 
+    /**
+     * Consulta el historial de cambios de montos oficiales (Equipo 4).
+     * Valida que haya un administrador y que el id de la convocatoria sea
+     * mayor a 0; luego llama al repositorio y, si Oracle responde con error,
+     * lo convierte en un mensaje entendible con traducirErrorOracle.
+     */
         public List<Map<String, Object>> listarHistorialMontos(
             String idAdministrador, Long idConvocatoria) {
         if (idAdministrador == null || idAdministrador.trim().isEmpty()) {
@@ -351,6 +357,8 @@ public class ConvocatoriaGestionService {
             case 20075:
                 return new ReglaNegocioException(
                         "Las fechas se superponen con otra convocatoria.");
+            // Equipo 4: convocatoria inexistente al consultar un historial;
+            // se devuelve como regla de negocio en lugar de error 500.
             case 20915:
                 return new ReglaNegocioException(
                         "La convocatoria no esta registrada.");
