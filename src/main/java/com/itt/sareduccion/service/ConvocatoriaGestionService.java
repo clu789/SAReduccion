@@ -255,6 +255,21 @@ public class ConvocatoriaGestionService {
         }
     }
 
+        public List<Map<String, Object>> listarHistorialMontos(
+            String idAdministrador, Long idConvocatoria) {
+        if (idAdministrador == null || idAdministrador.trim().isEmpty()) {
+            throw new ReglaNegocioException("No se proporciono un administrador valido.");
+        }
+        if (idConvocatoria == null || idConvocatoria <= 0) {
+            throw new ReglaNegocioException("Debe seleccionar una convocatoria valida.");
+        }
+        try {
+            return repository.listarHistorialMontos(idAdministrador, idConvocatoria);
+        } catch (DataAccessException exception) {
+            throw traducirErrorOracle(exception);
+        }
+}
+
     // Bloque: Método validarMonto - implementa la lógica del proceso indicado.
     private void validarMonto(BigDecimal monto, String tipo) {
         if (monto == null
@@ -336,6 +351,9 @@ public class ConvocatoriaGestionService {
             case 20075:
                 return new ReglaNegocioException(
                         "Las fechas se superponen con otra convocatoria.");
+            case 20915:
+                return new ReglaNegocioException(
+                        "La convocatoria no esta registrada.");
             default:
                 return exception;
         }

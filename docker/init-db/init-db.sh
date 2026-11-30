@@ -33,7 +33,7 @@ readonly init_dir=/opt/sareduccion/init-db
 readonly oracle_pdb=${SAR_ORACLE_DATABASE:-XEPDB1}
 # Numero de tablas creadas por 02-crear-estructura.sql. Si se agrega o quita
 # una tabla, actualizar esta constante y el inventario del script 02.
-readonly expected_tables=22
+readonly expected_tables=23
 
 required_variables=(
   ORACLE_PASSWORD

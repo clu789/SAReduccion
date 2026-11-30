@@ -55,7 +55,8 @@
             <i class="fa-solid fa-list"></i> Historial de modificaciones
           </h2>
           <p class="page-subtitle-itt">
-            Consulta los cambios registrados en las fechas de las convocatorias.
+            Consulta los cambios registrados en las fechas y montos de las
+            convocatorias.
           </p>
         </div>
 
@@ -74,7 +75,7 @@
 
           <a href="convocatorias-admin.html" class="btn btn-mode-inactive">
             <i class="fa-solid fa-list me-1"></i>
-            Historial de modificaciones
+            Administrar convocatorias
           </a>
 
           <a
@@ -160,12 +161,12 @@
           </div>
         </div>
       </section>
-      <!-- Bloque: Sección funcional de contenido o controles. -->
+      <!-- Bloque: Sección funcional de contenido o controles (historial de fechas). -->
       <section class="panel-itt-card mb-4" aria-label="Registros históricos">
         <div class="panel-itt-header">
           <span
             ><i class="fa-solid fa-clock-rotate-left me-2"></i>Registro de
-            cambios</span
+            cambios de fechas</span
           ><span id="contador-registros"></span>
         </div>
         <div class="table-responsive">
@@ -187,6 +188,44 @@
               <tr>
                 <td colspan="5" class="text-center py-4">
                   Cargando historial...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <!-- Bloque: Sección funcional de contenido o controles (historial de montos). -->
+      <section
+        class="panel-itt-card mb-4"
+        aria-label="Registros históricos de montos"
+      >
+        <div class="panel-itt-header">
+          <span
+            ><i class="fa-solid fa-dollar-sign me-2"></i>Registro de cambios de
+            montos</span
+          ><span id="contador-montos"></span>
+        </div>
+        <div class="table-responsive">
+          <!-- Bloque: Tabla para listado/presentación de cambios de montos. -->
+          <table
+            class="table table-hover align-middle mb-0"
+            id="tabla-historial-montos"
+          >
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Fecha de registro</th>
+                <th>Administrador</th>
+                <th>Tipo de solicitud</th>
+                <th>Monto anterior</th>
+                <th>Monto nuevo</th>
+                <th>Diferencia</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="7" class="text-center py-4">
+                  Cargando historial de montos...
                 </td>
               </tr>
             </tbody>
@@ -271,5 +310,3 @@
     <script src="js/historial-convocatorias.js"></script>
   </body>
 </html>
-
-

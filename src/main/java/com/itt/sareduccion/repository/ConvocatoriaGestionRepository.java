@@ -40,6 +40,9 @@ public class ConvocatoriaGestionRepository {
     private static final String LISTAR_HISTORIAL_CONVOCATORIA_CALL =
             "{call SA_REDUCCION.PKG_ADMINISTRADOR.listar_historial_convocatoria(?, ?, ?)}";
 
+    private static final String LISTAR_HISTORIAL_MONTOS_CALL =
+        "{call SA_REDUCCION.PKG_ADMINISTRADOR.listar_historial_montos(?, ?, ?)}";
+
     private final JdbcTemplate jdbcTemplate;
 
     // Bloque: Constructor ConvocatoriaGestionRepository - inicializa dependencias/estado de la clase.
@@ -410,6 +413,45 @@ public class ConvocatoriaGestionRepository {
                         fila.put("finNuevo", fechaHistorial(rs, 10));
                         fila.put("autorizacionNueva", fechaHistorial(rs, 11));
                         fila.put("aplicacionNueva", fechaHistorial(rs, 12));
+                        historial.add(fila);
+                    }
+                }
+            }
+            return historial;
+        });
+    }
+
+    /** Historial de cambios de montos ordenado por Oracle (mas reciente primero). */
+        /** Historial de cambios de montos ordenado por Oracle (mas reciente primero). */
+/** Historial de cambios de montos ordenado por Oracle (mas reciente primero). */
+    public List< Map< String, Object > > listarHistorialMontos(
+            String idAdministrador, Long idConvocatoria) {
+        return jdbcTemplate.execute(
+                (ConnectionCallback< List< Map< String, Object > > >) connection -> {
+            List< Map< String, Object > > historial = new ArrayList<>();
+            try (CallableStatement statement =
+                    connection.prepareCall(LISTAR_HISTORIAL_MONTOS_CALL)) {
+                statement.setString(1, idAdministrador);
+                statement.setLong(2, idConvocatoria);
+                statement.registerOutParameter(3, Types.REF_CURSOR);
+                statement.execute();
+                Object cursor = statement.getObject(3);
+                if (!(cursor instanceof ResultSet)) {
+                    throw new SQLException("El procedimiento de historial de montos no devolvio un cursor JDBC.");
+                }
+                try (ResultSet rs = (ResultSet) cursor) {
+                    while (rs.next()) {
+                        Map< String, Object > fila = new LinkedHashMap<>();
+                        fila.put("idHistorialMonto", rs.getLong(1));
+                        fila.put("idConvocatoria", rs.getLong(2));
+                        fila.put("idTipoSolicitud", rs.getInt(3));
+                        fila.put("nombreTipoSolicitud", rs.getString(4));
+                        fila.put("idAdministrador", rs.getString(5));
+                        fila.put("administradorNombre", rs.getString(6));
+                        java.sql.Timestamp registro = rs.getTimestamp(7);
+                        fila.put("fechaRegistro", registro == null ? null : registro.toLocalDateTime());
+                        fila.put("montoAnterior", rs.getBigDecimal(8));
+                        fila.put("montoNuevo", rs.getBigDecimal(9));
                         historial.add(fila);
                     }
                 }

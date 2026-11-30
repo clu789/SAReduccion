@@ -1,5 +1,4 @@
-﻿
-'use strict';
+﻿'use strict';
 
 /* Etiquetas de las cuatro fechas, en el orden de la convocatoria */
 const CAMPOS_FECHA = [
@@ -65,6 +64,7 @@ const Fecha = {
 const HistorialConvocatorias = {
   convocatorias: [],
   registros: [],
+  registrosMontos: [],
   seleccionada: null,
 
   // Bloque: Método/función init - ejecuta una operación específica del módulo.
@@ -80,7 +80,10 @@ const HistorialConvocatorias = {
     document.getElementById('filtro-convocatoria')
       .addEventListener('change', (e) => this.cargarHistorial(Number(e.target.value)));
     ['filtro-administrador', 'filtro-campo', 'filtro-desde', 'filtro-hasta'].forEach((id) => {
-      document.getElementById(id).addEventListener('change', () => this.renderTabla());
+      document.getElementById(id).addEventListener('change', () => {
+        this.renderTabla();
+        this.renderTablaMontos();
+      });
     });
     document.getElementById('btn-limpiar-filtros').addEventListener('click', () => this.limpiarFiltros());
     document.getElementById('modal-cambio').addEventListener('click', (e) => {
@@ -105,6 +108,7 @@ const HistorialConvocatorias = {
         select.add(new Option('Sin convocatorias', ''));
         this.renderResumen();
         this.renderTabla();
+        this.renderTablaMontos();
       }
     } catch (err) {
       this.alerta('error', err.message || 'No se pudieron cargar las convocatorias.');
@@ -120,21 +124,30 @@ const HistorialConvocatorias = {
     const version = this.versionCarga = (this.versionCarga || 0) + 1;
     this.spinner(true);
     this.registros = [];
+    this.registrosMontos = [];
     this.alerta('', '');
     try {
       if (!this.seleccionada) throw new Error('Seleccione una convocatoria válida.');
-      const datos = await Http.get(`/admin/convocatorias/${id}/historial`);
+      const [datosFechas, datosMontos] = await Promise.all([
+        Http.get(`/admin/convocatorias/${id}/historial`),
+        Http.get(`/admin/convocatorias/${id}/historial-montos`),
+      ]);
       if (version !== this.versionCarga) return;
-      if (!Array.isArray(datos)) throw new Error('El historial recibido no tiene el formato esperado.');
-      this.registros = datos;
+      if (!Array.isArray(datosFechas) || !Array.isArray(datosMontos)) {
+        throw new Error('El historial recibido no tiene el formato esperado.');
+      }
+      this.registros = datosFechas;
+      this.registrosMontos = datosMontos;
       this.llenarAdministradores();
       this.renderResumen();
       this.renderTabla();
+      this.renderTablaMontos();
     } catch (err) {
       if (version !== this.versionCarga) return;
       this.llenarAdministradores();
       this.renderResumen();
       this.renderTabla();
+      this.renderTablaMontos();
       this.alerta('error', err.message || 'No se pudo cargar el historial.');
     } finally {
       if (version === this.versionCarga) this.spinner(false);
@@ -163,7 +176,11 @@ const HistorialConvocatorias = {
   llenarAdministradores() {
     const select = document.getElementById('filtro-administrador');
     const admins = new Map();
-    this.registros.forEach((r) => admins.set(r.idAdministrador, r.administradorNombre || ''));
+    [...this.registros, ...this.registrosMontos].forEach((r) => {
+      if (!admins.has(r.idAdministrador) || r.administradorNombre) {
+        admins.set(r.idAdministrador, r.administradorNombre || '');
+      }
+    });
     select.replaceChildren(new Option('Todos', ''));
     [...admins].forEach(([id, nombre]) => select.add(new Option(nombre ? `${id} · ${nombre}` : String(id), String(id))));
   },
@@ -171,7 +188,14 @@ const HistorialConvocatorias = {
   renderResumen() {
     const c = this.seleccionada;
     const contenedor = document.getElementById('resumen-fechas');
-    if (!c) { contenedor.replaceChildren(); document.getElementById('resumen-titulo').textContent = 'Sin convocatoria'; document.getElementById('resumen-estado').textContent = ''; document.getElementById('resumen-total').textContent = '0'; document.getElementById('resumen-ultima').textContent = '—'; return; }
+    if (!c) {
+      contenedor.replaceChildren();
+      document.getElementById('resumen-titulo').textContent = 'Sin convocatoria';
+      document.getElementById('resumen-estado').textContent = '';
+      document.getElementById('resumen-total').textContent = '0';
+      document.getElementById('resumen-ultima').textContent = '—';
+      return;
+    }
 
     document.getElementById('resumen-titulo').textContent =
       `Convocatoria ${c.idConvocatoria} · ${PERIODOS[c.periodo] || 'Periodo ' + c.periodo} ${c.anio}`;
@@ -195,8 +219,9 @@ const HistorialConvocatorias = {
         </div>`;
     }).join('');
 
-    document.getElementById('resumen-total').textContent = this.registros.length;
-    const ultima = [...this.registros].sort((a, b) => Fecha.parse(b.fechaRegistro) - Fecha.parse(a.fechaRegistro))[0];
+    const todosLosCambios = [...this.registros, ...this.registrosMontos];
+    document.getElementById('resumen-total').textContent = todosLosCambios.length;
+    const ultima = todosLosCambios.sort((a, b) => Fecha.parse(b.fechaRegistro) - Fecha.parse(a.fechaRegistro))[0];
     document.getElementById('resumen-ultima').textContent =
       ultima ? `${Fecha.conHora(ultima.fechaRegistro)} (${ultima.idAdministrador})` : 'Sin cambios';
   },
@@ -227,7 +252,7 @@ const HistorialConvocatorias = {
       tbody.innerHTML = `
         <tr><td colspan="5" class="hc-vacio">
           <i class="fa-solid fa-calendar"></i>
-          Esta convocatoria no tiene modificaciones registradas.<br>
+          Esta convocatoria no tiene modificaciones de fechas registradas.<br>
           <small>La creación de la convocatoria no genera registro en el historial.</small>
         </td></tr>`;
       return;
@@ -257,6 +282,72 @@ const HistorialConvocatorias = {
               <i class="fa-solid fa-eye"></i>
             </button>
           </td>
+        </tr>`;
+    }).join('');
+  },
+
+  /* ── Historial de montos ── */
+  formatearMonto(valor) {
+    const num = Number(valor);
+    if (!Number.isFinite(num)) return '—';
+    return num.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
+  },
+
+  filtrarMontos() {
+    const admin = document.getElementById('filtro-administrador').value;
+    const desde = document.getElementById('filtro-desde').value;
+    const hasta = document.getElementById('filtro-hasta').value;
+
+    return this.registrosMontos.filter((r) => {
+      const dia = Fecha.soloDia(r.fechaRegistro);
+      if (admin && String(r.idAdministrador) !== admin) return false;
+      if (desde && dia < desde) return false;
+      if (hasta && dia > hasta) return false;
+      return true;
+    });
+  },
+
+  renderTablaMontos() {
+    const tbody = document.querySelector('#tabla-historial-montos tbody');
+    const contador = document.getElementById('contador-montos');
+    if (!tbody) return;
+
+    const filas = this.filtrarMontos();
+    if (contador) {
+      contador.textContent = `${filas.length} de ${this.registrosMontos.length} registro(s)`;
+    }
+
+    if (!this.registrosMontos.length) {
+      tbody.innerHTML = `
+        <tr><td colspan="7" class="hc-vacio">
+          <i class="fa-solid fa-dollar-sign"></i>
+          Esta convocatoria no tiene modificaciones de montos registradas.<br>
+          <small>La asignación inicial de montos no genera registro en el historial.</small>
+        </td></tr>`;
+      return;
+    }
+    if (!filas.length) {
+      tbody.innerHTML = `
+        <tr><td colspan="7" class="hc-vacio">
+          <i class="fa-solid fa-filter"></i> Ningún registro de montos coincide con los filtros.
+        </td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filas.map((r) => {
+      const dif = Number(r.montoNuevo) - Number(r.montoAnterior);
+      const signo = dif > 0 ? '+' : '';
+      return `
+        <tr>
+          <td>${r.idHistorialMonto}</td>
+          <td>${Fecha.conHora(r.fechaRegistro)}</td>
+          <td>${r.administradorNombre
+            ? `${this.escapar(r.administradorNombre)}<span class="hc-admin-id">${this.escapar(r.idAdministrador)}</span>`
+            : this.escapar(r.idAdministrador)}</td>
+          <td>${this.escapar(r.nombreTipoSolicitud || ('Tipo ' + r.idTipoSolicitud))}</td>
+          <td class="hc-valor-anterior">${this.formatearMonto(r.montoAnterior)}</td>
+          <td><span class="hc-valor-nuevo">${this.formatearMonto(r.montoNuevo)}</span></td>
+          <td><span class="hc-chip-dif">${signo}${this.formatearMonto(dif)}</span></td>
         </tr>`;
     }).join('');
   },
@@ -302,6 +393,7 @@ const HistorialConvocatorias = {
     ['filtro-administrador', 'filtro-campo', 'filtro-desde', 'filtro-hasta']
       .forEach((id) => { document.getElementById(id).value = ''; });
     this.renderTabla();
+    this.renderTablaMontos();
   },
 
   /* ── Auxiliares visuales (equivalentes a Spinner/Alerta de app.js) ── */
@@ -323,5 +415,3 @@ const HistorialConvocatorias = {
 };
 
 document.addEventListener('DOMContentLoaded', () => HistorialConvocatorias.init());
-
-

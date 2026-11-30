@@ -358,6 +358,12 @@ CREATE OR REPLACE PACKAGE PKG_ADMINISTRADOR AUTHID DEFINER AS
     p_convocatoria NUMBER,
     p_resultado OUT SYS_REFCURSOR
   );
+
+   PROCEDURE listar_historial_montos(
+    p_id_administrador VARCHAR2,
+    p_convocatoria NUMBER,
+    p_resultado OUT SYS_REFCURSOR);
+    
 END PKG_ADMINISTRADOR;
 /
 
@@ -606,20 +612,37 @@ CREATE OR REPLACE PACKAGE BODY PKG_ADMINISTRADOR AS
  EXCEPTION WHEN OTHERS THEN ROLLBACK TO sp_fechas; RAISE;
  END;
  PROCEDURE actualizar_monto_oficial(p_id_administrador VARCHAR2,p_convocatoria NUMBER,p_tipo NUMBER,p_monto NUMBER) IS
+  v_monto_anterior Convocatorias_TipoSolicitudes.monto_deduccion%TYPE;
  BEGIN
   SAVEPOINT sp_monto;
   PKG_SOLICITUDES_CORE.validar_administrador(p_id_administrador);
   comprobar_plazo(p_convocatoria,'AUTORIZAR');
   IF p_monto IS NULL OR p_monto<0 THEN RAISE_APPLICATION_ERROR(-20886,'Monto invalido'); END IF;
+  BEGIN
+   SELECT monto_deduccion INTO v_monto_anterior
+     FROM Convocatorias_TipoSolicitudes
+    WHERE id_convocatoria = p_convocatoria
+      AND id_tipo_solicitud = p_tipo
+    FOR UPDATE;
+  EXCEPTION
+   WHEN NO_DATA_FOUND THEN
+    RAISE_APPLICATION_ERROR(-20887,'Tipo no configurado en convocatoria');
+  END;
   UPDATE Convocatorias_TipoSolicitudes
      SET monto_deduccion = p_monto,
          fecha_asignacion_montos = SYSDATE
    WHERE id_convocatoria = p_convocatoria
      AND id_tipo_solicitud = p_tipo;
-  IF SQL%ROWCOUNT<>1 THEN RAISE_APPLICATION_ERROR(-20887,'Tipo no configurado en convocatoria'); END IF;
+  IF v_monto_anterior <> p_monto THEN
+   INSERT INTO Historial_Montos_Convocatoria(
+     id_historial_monto,id_convocatoria,id_tipo_solicitud,
+     id_administrador,monto_anterior,monto_nuevo)
+   VALUES(
+     seq_historial_montos_conv.NEXTVAL,p_convocatoria,p_tipo,
+     p_id_administrador,v_monto_anterior,p_monto);
+  END IF;
  EXCEPTION WHEN OTHERS THEN ROLLBACK TO sp_monto; RAISE;
  END;
-
  PROCEDURE crear_convocatoria(p_id_administrador VARCHAR2,p_periodo NUMBER,p_anio NUMBER,
     p_inicio DATE,p_fin DATE,p_limite_autorizacion DATE,p_limite_aplicacion DATE,
     p_monto_trabajador NUMBER,p_monto_homologado NUMBER,p_id OUT NUMBER) IS
@@ -707,6 +730,26 @@ CREATE OR REPLACE PACKAGE BODY PKG_ADMINISTRADOR AS
       FROM Historial_Convocatorias h
       WHERE h.id_convocatoria=p_convocatoria
       ORDER BY h.fecha_registro DESC,h.id_historial_convocatoria DESC;
+  END;
+
+  PROCEDURE listar_historial_montos(p_id_administrador VARCHAR2,p_convocatoria NUMBER,
+    p_resultado OUT SYS_REFCURSOR) IS
+    v_n NUMBER;
+  BEGIN
+    PKG_SOLICITUDES_CORE.validar_administrador(p_id_administrador);
+    SELECT COUNT(*) INTO v_n FROM Convocatorias WHERE id_convocatoria=p_convocatoria;
+    IF v_n<>1 THEN RAISE_APPLICATION_ERROR(-20915,'Convocatoria no registrada'); END IF;
+    OPEN p_resultado FOR
+      SELECT h.id_historial_monto,h.id_convocatoria,h.id_tipo_solicitud,
+             t.nombre AS tipo_solicitud_nombre,h.id_administrador,
+             TRIM(adm.nombre||' '||adm.primer_apellido||
+               CASE WHEN adm.segundo_apellido IS NOT NULL THEN ' '||adm.segundo_apellido ELSE '' END) AS administrador_nombre,
+             h.fecha_registro,h.monto_anterior,h.monto_nuevo
+      FROM Historial_Montos_Convocatoria h
+      JOIN Tipo_Solicitudes t ON t.id_tipo_solicitud=h.id_tipo_solicitud
+      LEFT JOIN Administradores adm ON adm.id_administrador=h.id_administrador
+      WHERE h.id_convocatoria=p_convocatoria
+      ORDER BY h.fecha_registro DESC,h.id_historial_monto DESC;
   END;
 END PKG_ADMINISTRADOR;
 /
