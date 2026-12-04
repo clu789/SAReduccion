@@ -136,23 +136,24 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
         return null;
     }
 
-    /** Ruta sin contexto ni barra final, para que {@code /login/} no evada el limite. */
+    /**
+     * Ruta con la que se decide si la peticion es de autenticacion o de la API.
+     *
+     * <p>Se toma de {@code servletPath + pathInfo}, que el contenedor entrega
+     * ya decodificada, sin parametros de ruta ({@code ;jsessionid=...}) y con
+     * los segmentos {@code .} y {@code ..} resueltos: la misma fuente que usa
+     * {@link AuthorizationInterceptor}. Asi {@code /api/auth/l%6Fgin} o
+     * {@code /%61pi/...} no evaden los filtros, porque Spring las enruta al
+     * mismo controller. Ademas se unen barras repetidas ({@code //login}) y se
+     * quita la barra final ({@code /login/}).
+     */
     static String ruta(HttpServletRequest request) {
-        String uri = request.getRequestURI();
-        String contexto = request.getContextPath();
-        if (uri == null) {
-            return "";
+        String servletPath = request.getServletPath() == null ? "" : request.getServletPath();
+        String pathInfo = request.getPathInfo() == null ? "" : request.getPathInfo();
+        String ruta = (servletPath + pathInfo).replaceAll("/{2,}", "/");
+        while (ruta.length() > 1 && ruta.endsWith("/")) {
+            ruta = ruta.substring(0, ruta.length() - 1);
         }
-        if (contexto != null && !contexto.isEmpty() && uri.startsWith(contexto)) {
-            uri = uri.substring(contexto.length());
-        }
-        int parametros = uri.indexOf(';');
-        if (parametros >= 0) {
-            uri = uri.substring(0, parametros);
-        }
-        while (uri.length() > 1 && uri.endsWith("/")) {
-            uri = uri.substring(0, uri.length() - 1);
-        }
-        return uri;
+        return ruta;
     }
 }

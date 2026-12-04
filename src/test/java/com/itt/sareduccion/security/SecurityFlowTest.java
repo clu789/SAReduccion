@@ -20,6 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.net.URI;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -389,6 +390,14 @@ class SecurityFlowTest {
         mockMvc.perform(post("/api/auth/login/").session(session).header(CSRF_HEADER,
                 SessionAttributes.csrfToken(session)).with(desdeIp("10.0.0.90")))
                 .andExpect(status().isTooManyRequests());
+        // Tampoco las variantes codificadas o con barras repetidas: Spring las
+        // enruta al mismo controller, asi que deben contar en la misma cubeta.
+        mockMvc.perform(post(URI.create("/api/auth/l%6Fgin")).session(session).header(CSRF_HEADER,
+                SessionAttributes.csrfToken(session)).with(desdeIp("10.0.0.90")))
+                .andExpect(status().isTooManyRequests());
+        mockMvc.perform(post("/api/auth//login").session(session).header(CSRF_HEADER,
+                SessionAttributes.csrfToken(session)).with(desdeIp("10.0.0.90")))
+                .andExpect(status().isTooManyRequests());
         assertNull(SessionAttributes.principal(session));
         verify(authenticationService, times(2)).authenticate(anyString(), anyString());
         // Se audita una sola vez por racha.
@@ -405,6 +414,24 @@ class SecurityFlowTest {
         MockHttpSession despues = new MockHttpSession();
         mockMvc.perform(login(despues, "SA01", "correcta", "").with(desdeIp("10.0.0.90")))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void rutaDeFiltrosUsaLaRutaYaDecodificadaPorElContenedor() {
+        // Asi la entrega Tomcat para /api/auth/l%6Fgin: requestURI tal cual,
+        // servletPath decodificado.
+        org.springframework.mock.web.MockHttpServletRequest peticion =
+                new org.springframework.mock.web.MockHttpServletRequest("POST", "/api/auth/l%6Fgin");
+        peticion.setServletPath("/api/auth/login");
+        assertEquals("/api/auth/login", LoginRateLimitFilter.ruta(peticion));
+        assertEquals(LoginRateLimitFilter.GRUPO_LOGIN, LoginRateLimitFilter.grupo(peticion));
+
+        peticion.setServletPath("/api/auth//login/");
+        assertEquals("/api/auth/login", LoginRateLimitFilter.ruta(peticion));
+
+        peticion.setServletPath("");
+        peticion.setPathInfo("/");
+        assertEquals("/", LoginRateLimitFilter.ruta(peticion));
     }
 
     @Test
@@ -496,6 +523,13 @@ class SecurityFlowTest {
         verify(authenticationService, never()).authenticate(anyString(), anyString());
         verify(auditoriaBloqueo).registrar(eq(SecurityEvent.ACCESO_DENEGADO), any(), any(), eq("203.0.113.9"),
                 any());
+        // Rutas codificadas o con barras repetidas tampoco evaden la lista.
+        mockMvc.perform(get(URI.create("/%61pi/admin/probe")).session(admin).with(desdeIp("203.0.113.9")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("IP_BLOCKED"));
+        mockMvc.perform(get("/api//admin/probe").session(admin).with(desdeIp("203.0.113.9")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("IP_BLOCKED"));
 
         mockMvc.perform(get("/api/admin/probe").session(admin).with(desdeIp("203.0.114.9")))
                 .andExpect(status().isOk());
