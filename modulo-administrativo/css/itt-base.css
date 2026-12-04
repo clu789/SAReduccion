@@ -64,6 +64,12 @@
   --itt-azul-claro: var(--adm-azul-link-hover);
   --itt-naranja: var(--adm-naranja);
   --radio-btn: var(--adm-radio-sm);
+
+  /* Colores de estatus (aplicado, autorizado, rechazado, pendiente). */
+  --estatus-azul:     #2E6DA4;
+  --estatus-verde:    #2E7D32;
+  --estatus-rojo:     #B73C39;
+  --estatus-amarillo: #F5C518;
 }
 
 /* ── Reset / Base ── */
@@ -285,23 +291,25 @@ a:hover { text-decoration: underline; color: var(--itt-azul); }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 10px;
-  border-radius: 20px;
+  padding: 3px 8px;
+  border-radius: 0;
   font-size: .78rem;
   font-weight: 700;
   letter-spacing: .03em;
   text-transform: uppercase;
+  /* Por omision (cancelado, retirado u otro): blanco y texto oscuro. */
+  background: #ffffff;
+  color: #333333;
+  border: 1px solid #cccccc;
 }
 
-.badge-pendiente    { background: #fff3cd; color: #856404; border: 1px solid #ffc107; }
-.badge-correccion   { background: #fff0e0; color: #8a3e00; border: 1px solid var(--itt-naranja); }
-.badge-aprobado     { background: #d4edda; color: #155724; border: 1px solid var(--itt-verde); }
-.badge-rechazado    { background: #f8d7da; color: #721c24; border: 1px solid var(--itt-rojo); }
-.badge-revision     { background: #d1ecf1; color: #0c5460; border: 1px solid var(--itt-azul-claro); }
-.badge-autorizado   { background: #d4edda; color: #155724; border: 1px solid var(--itt-verde); }
-.badge-cancelado    { background: #e2e3e5; color: #383d41; border: 1px solid #adb5bd; }
-.badge-aplicado     { background: #cce5ff; color: #004085; border: 1px solid #4a90d9; }
-.badge-retirado     { background: #f0e6fb; color: #4b2e83; border: 1px solid #8e6fc2; }
+/* Texto con contraste AA (>= 4.5:1): blanco sobre los colores oscuros y
+   oscuro sobre el amarillo. */
+.badge-aprobado,
+.badge-autorizado   { background: var(--estatus-verde); color: #ffffff; border-color: var(--estatus-verde); }
+.badge-rechazado    { background: var(--estatus-rojo);  color: #ffffff; border-color: var(--estatus-rojo); }
+.badge-aplicado     { background: var(--estatus-azul);  color: #ffffff; border-color: var(--estatus-azul); }
+.badge-pendiente    { background: var(--estatus-amarillo); color: #212121; border-color: var(--estatus-amarillo); }
 
 /* ──────────────────────────────────────────
    TABLA

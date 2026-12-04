@@ -230,6 +230,22 @@ const txt = (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null);
   await espera(() => { const u = reqs[reqs.length - 1].url; return /\/api\/solicitudes(\?|$)/.test(u) && !u.includes('estatus='); });
   ok(true, 'combo de estatus "Todas" consulta sin filtro de estatus');
 
+  const conteo = (e) => doc.querySelector(`.filtro-conteo[data-estatus="${e}"]`);
+  conteo('3').click();
+  await espera(() => reqs[reqs.length - 1].url.includes('estatus=3'));
+  ok(selEstatus.value === '3' && conteo('3').classList.contains('activo')
+    && conteo('3').getAttribute('aria-pressed') === 'true' && !conteo('todos').classList.contains('activo'),
+  'boton de conteo "Rechazadas" filtra, sincroniza el combo y queda marcado');
+  selEstatus.value = '5';
+  selEstatus.dispatchEvent(new w.Event('change', { bubbles: true }));
+  await espera(() => reqs[reqs.length - 1].url.includes('estatus=5'));
+  ok(doc.querySelectorAll('.filtro-conteo.activo').length === 0,
+    'con un estatus sin boton (Aplicadas) ningun conteo queda marcado');
+  conteo('todos').click();
+  await espera(() => { const u = reqs[reqs.length - 1].url; return /\/api\/solicitudes(\?|$)/.test(u) && !u.includes('estatus='); });
+  await espera(() => doc.querySelectorAll('#tabla-solicitudes tbody tr').length === 3);
+  ok(conteo('todos').classList.contains('activo'), 'boton "Total" quita el filtro de estatus');
+
   doc.querySelector('#tabla-solicitudes th[data-col="idSolicitud"]').click();
   doc.querySelector('#tabla-solicitudes th[data-col="idSolicitud"]').click();
   ok(txt(doc.querySelector('#tabla-solicitudes tbody tr td')) === '103', 'ordenamiento descendente por folio funciona');

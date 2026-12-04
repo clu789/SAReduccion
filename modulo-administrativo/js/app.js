@@ -528,6 +528,15 @@ const ESTATUS_BADGE = {
   RETIRADO:   'badge-retirado',
 };
 
+/* En la tabla el color ocupa toda la celda; CANCELADO, RETIRADO y cualquier
+   estatus no listado quedan en blanco (ver .celda-estatus en administrativo.css). */
+const ESTATUS_CELDA = {
+  PENDIENTE:  'celda-estatus-amarillo',
+  AUTORIZADO: 'celda-estatus-verde',
+  RECHAZADO:  'celda-estatus-rojo',
+  APLICADO:   'celda-estatus-azul',
+};
+
 const ESTATUS_ICONO = {
   PENDIENTE:  { clase: 'pendiente',  icon: 'fa-clock-o' },
   AUTORIZADO: { clase: 'autorizado', icon: 'fa-check' },
@@ -742,7 +751,7 @@ const PanelAdmin = {
 
     tbody.innerHTML = solicitudes.map(s => {
       const id = Number(s.idSolicitud);
-      const badgeClass = Html.escapar(ESTATUS_BADGE[s.estatus] || 'badge-revision');
+      const celdaClass = ESTATUS_CELDA[s.estatus] || '';
       const actualizado = Html.escapar(this.formatearFecha(s.fechaActualizacion ?? s.fecha_actualizacion));
       const idEsc = Number.isSafeInteger(id) ? id : Html.escapar(s.idSolicitud);
 
@@ -752,7 +761,7 @@ const PanelAdmin = {
         <td>${Html.escapar(s.tipoSolicitante   || '—')}</td>
         <td>${Html.escapar(s.tipoSolicitud      || '—')}</td>
         <td>${actualizado}</td>
-        <td><span class="badge-estatus ${badgeClass}">${Html.escapar(s.estatus)}</span></td>
+        <td class="celda-estatus ${celdaClass}">${Html.escapar(s.estatus)}</td>
         <td class="acciones-celda">
           <button class="btn-itt btn-primario btn-accion-icono" data-accion="detalle" data-id="${idEsc}" title="Ver detalle">
             <i class="fa fa-eye"></i>
@@ -779,10 +788,29 @@ const PanelAdmin = {
   /* ── Filtros de estatus y convocatoria ── */
   iniciarFiltros() {
     const selectEstatus = document.getElementById('filtro-estatus');
+    const botonesConteo = document.querySelectorAll('.filtro-conteo[data-estatus]');
+    // Marca el boton de conteo que corresponde al estatus aplicado. Canceladas
+    // y Aplicadas solo existen en el combo: con ellas no queda ninguno marcado.
+    const marcarConteo = (valor) => {
+      botonesConteo.forEach((btn) => {
+        const activo = btn.dataset.estatus === valor;
+        btn.classList.toggle('activo', activo);
+        btn.setAttribute('aria-pressed', activo ? 'true' : 'false');
+      });
+    };
     if (selectEstatus) {
       selectEstatus.addEventListener('change', () => {
         this.filtroActual = selectEstatus.value;
+        marcarConteo(selectEstatus.value);
         this.cargarSolicitudes();
+      });
+      // Los botones de conteo usan el mismo camino que el combo.
+      botonesConteo.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (selectEstatus.value === btn.dataset.estatus) return;
+          selectEstatus.value = btn.dataset.estatus;
+          selectEstatus.dispatchEvent(new Event('change'));
+        });
       });
     }
 

@@ -33,81 +33,71 @@
   <main class="itt-main">
     <h2><i class="fa fa-inbox icono-titulo-seccion"></i> Bandeja de Solicitudes</h2>
 
-    <!-- ── Estadísticas ── -->
-    <div class="stats-grid">
-      <div class="stat-card total">
-        <div class="stat-icono"><i class="fa fa-folder-open"></i></div>
-        <div class="stat-info">
-          <div class="stat-valor" id="stat-total">—</div>
-          <div class="stat-etiqueta">Total</div>
-        </div>
-      </div>
-      <div class="stat-card pendiente">
-        <div class="stat-icono"><i class="fa fa-clock-o"></i></div>
-        <div class="stat-info">
-          <div class="stat-valor" id="stat-pendiente">—</div>
-          <div class="stat-etiqueta">Pendientes</div>
-        </div>
-      </div>
-      <div class="stat-card aprobado">
-        <div class="stat-icono"><i class="fa fa-check-circle"></i></div>
-        <div class="stat-info">
-          <div class="stat-valor" id="stat-autorizado">—</div>
-          <div class="stat-etiqueta">Autorizadas</div>
-        </div>
-      </div>
-      <div class="stat-card rechazado">
-        <div class="stat-icono"><i class="fa fa-times-circle"></i></div>
-        <div class="stat-info">
-          <div class="stat-valor" id="stat-rechazado">—</div>
-          <div class="stat-etiqueta">Rechazadas</div>
-        </div>
-      </div>
-      <div class="stat-card retirado">
-        <div class="stat-icono"><i class="fa fa-undo"></i></div>
-        <div class="stat-info">
-          <div class="stat-valor" id="stat-retirado">—</div>
-          <div class="stat-etiqueta">Retiradas</div>
-        </div>
-      </div>
-    </div>
-
     <!-- ── Alertas bandeja ── -->
     <div id="alerta-bandeja"></div>
 
-    <!-- ── Búsqueda rápida (arriba, sobre los filtros) ── -->
-    <div class="bandeja-buscador-top">
-      <div class="buscador-itt">
-        <i class="fa fa-search buscador-icono"></i>
-        <input
-          type="text"
-          id="buscador"
-          class="form-control-itt buscador-input"
-          placeholder="Buscar folio o solicitante..."
-          aria-label="Buscar por folio o solicitante"
-        />
-      </div>
-    </div>
-
     <!-- ── Filtros ── -->
     <div class="bandeja-filtros">
-      <label class="filtro-etiqueta" for="filtro-estatus">Estatus:</label>
-      <select id="filtro-estatus" class="form-control-itt filtro-estatus-select">
-        <option value="todos" selected>Todas</option>
-        <option value="1">Pendientes</option>
-        <option value="2">Autorizadas</option>
-        <option value="3">Rechazadas</option>
-        <option value="4">Canceladas</option>
-        <option value="5">Aplicadas</option>
-        <option value="6">Retiradas</option>
-      </select>
+      <!-- Conteos por estatus: cada uno filtra la tabla (equivale al combo Estatus) -->
+      <div class="filtros-conteo" role="group" aria-label="Filtrar por estatus">
+        <button type="button" class="filtro-conteo activo" data-estatus="todos" aria-pressed="true">
+          <i class="fa fa-folder-open" aria-hidden="true"></i>
+          <span class="filtro-conteo-etiqueta">Total</span>
+          <span class="filtro-conteo-valor" id="stat-total">—</span>
+        </button>
+        <button type="button" class="filtro-conteo" data-estatus="1" aria-pressed="false">
+          <i class="fa fa-clock-o" aria-hidden="true"></i>
+          <span class="filtro-conteo-etiqueta">Pendientes</span>
+          <span class="filtro-conteo-valor" id="stat-pendiente">—</span>
+        </button>
+        <button type="button" class="filtro-conteo" data-estatus="2" aria-pressed="false">
+          <i class="fa fa-check-circle" aria-hidden="true"></i>
+          <span class="filtro-conteo-etiqueta">Autorizadas</span>
+          <span class="filtro-conteo-valor" id="stat-autorizado">—</span>
+        </button>
+        <button type="button" class="filtro-conteo" data-estatus="3" aria-pressed="false">
+          <i class="fa fa-times-circle" aria-hidden="true"></i>
+          <span class="filtro-conteo-etiqueta">Rechazadas</span>
+          <span class="filtro-conteo-valor" id="stat-rechazado">—</span>
+        </button>
+        <button type="button" class="filtro-conteo" data-estatus="6" aria-pressed="false">
+          <i class="fa fa-undo" aria-hidden="true"></i>
+          <span class="filtro-conteo-etiqueta">Retiradas</span>
+          <span class="filtro-conteo-valor" id="stat-retirado">—</span>
+        </button>
+      </div>
 
-      <label class="filtro-etiqueta" for="filtro-convocatoria">Convocatoria:</label>
+      <div class="filtros-fila">
+        <label class="filtro-etiqueta" for="filtro-estatus">Estatus:</label>
+        <select id="filtro-estatus" class="form-control-itt filtro-estatus-select">
+          <option value="todos" selected>Todas</option>
+          <option value="1">Pendientes</option>
+          <option value="2">Autorizadas</option>
+          <option value="3">Rechazadas</option>
+          <option value="4">Canceladas</option>
+          <option value="5">Aplicadas</option>
+          <option value="6">Retiradas</option>
+        </select>
 
-      <!-- Filtro por convocatoria (llenado desde la API) -->
-      <select id="filtro-convocatoria" class="form-control-itt filtro-convocatoria-select" aria-label="Filtrar por convocatoria" disabled>
-        <option value="">Cargando convocatorias...</option>
-      </select>
+        <label class="filtro-etiqueta" for="filtro-convocatoria">Convocatoria:</label>
+
+        <!-- Filtro por convocatoria (llenado desde la API) -->
+        <select id="filtro-convocatoria" class="form-control-itt filtro-convocatoria-select" aria-label="Filtrar por convocatoria" disabled>
+          <option value="">Cargando convocatorias...</option>
+        </select>
+
+        <!-- Búsqueda rápida por folio o solicitante (a la derecha de los filtros) -->
+        <div class="buscador-itt">
+          <i class="fa fa-search buscador-icono"></i>
+          <input
+            type="text"
+            id="buscador"
+            class="form-control-itt buscador-input"
+            placeholder="Buscar folio o solicitante..."
+            aria-label="Buscar por folio o solicitante"
+          />
+        </div>
+      </div>
     </div>
 
     <!-- ── Tabla de solicitudes ── -->
