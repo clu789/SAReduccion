@@ -30,7 +30,7 @@ Debes ver `sareduccion-oracle` en estado `healthy`, los `OK:` de `init-db.sh` (`
 ### URLs locales y credenciales de demostración (`06-seed-desarrollo.sql`)
 - **Portal Solicitante (Nginx):** `http://localhost:8081/solicitante/login.html`
 - **Portal Administrativo (Nginx):** `http://localhost:8081/administrativo/login.html`
-- **Backend directo:** `http://localhost:8080`
+- **Backend directo:** `http://localhost:8080` (solo desde el propio equipo: Compose lo publica en `127.0.0.1`)
 - **Oracle XE:** `localhost:1522/XEPDB1`
 
 | Perfil | Usuario / Ficha | Credencial / CURP | Estado inicial en seed |
