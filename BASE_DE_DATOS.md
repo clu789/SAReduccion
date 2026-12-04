@@ -179,7 +179,7 @@ Padrón de administradores identificado por `id_administrador`.
 
 #### Tabla: `Convocatorias`
 
-Convocatorias con cuatro fechas operativas: inicio y fin de recepción de solicitudes, límite de autorización y límite de aplicación. Las fechas deben estar ordenadas y sus intervalos operativos no pueden superponerse.
+Convocatorias con cuatro fechas operativas: inicio y fin de recepción de solicitudes, límite de autorización y límite de aplicación. Las fechas deben estar ordenadas; el inicio puede ubicarse en el semestre académico inmediato anterior, mientras que el límite de aplicación debe caer dentro del periodo seleccionado. Sus intervalos operativos no pueden superponerse.
 
 | Atributo | Tipo | Indicaciones |
 | --- | --- | --- |
@@ -400,7 +400,7 @@ Bitácora de intentos de acceso y eventos de sesión creada en [`docker/init-db/
 | Comentarios administrativos. | Opcional al autorizar, reautorizar y cancelar la deducción; obligatorio solo al rechazar (`-20874`). |
 | Cancelación y reautorización. | El administrador puede cancelar una deducción autorizada y reautorizarla cuando el plazo y el estado lo permitan. |
 | Aplicación definitiva. | `APLICADO` es terminal; se recalculan los montos oficiales en el momento de aplicar y se registran los valores en el historial. |
-| Fechas de convocatoria. | Cuatro fechas ordenadas, sin intervalos operativos superpuestos; se conserva historial de sus cambios. |
+| Fechas de convocatoria. | Cuatro fechas ordenadas; el inicio no puede ser anterior al semestre académico inmediato anterior y el límite de aplicación debe caer en el semestre seleccionado. Los intervalos operativos no pueden superponerse y se conserva el historial de cambios. |
 | Formulario completo. | Se validan preguntas obligatorias, tipo de pregunta y la especificación exigida por determinadas opciones. |
 | Identidad de aspirante. | La clave `(ficha, periodo, anio)` distingue registros de distintos periodos; el acceso debe asociarse al periodo de la convocatoria. |
 

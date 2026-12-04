@@ -119,12 +119,16 @@ class ConvocatoriaGestionServiceTest {
                 hoy.plusDays(15), new BigDecimal("500.00"), new BigDecimal("600.00"));
         assertEquals(900010L, id);
 
-        when(repository.crearConvocatoria("SA01", 2, 2026, hoy, hoy.plusDays(5), hoy.plusDays(10),
-                hoy.plusDays(15), new BigDecimal("500"), new BigDecimal("600")))
+        LocalDate inicioPrevio = LocalDate.of(2026, 11, 1);
+        LocalDate finPrevio = LocalDate.of(2026, 11, 6);
+        LocalDate autorizacionNueva = LocalDate.of(2026, 12, 10);
+        LocalDate aplicacionNueva = LocalDate.of(2027, 1, 15);
+        when(repository.crearConvocatoria("SA01", 2, 2027, inicioPrevio, finPrevio,
+                autorizacionNueva, aplicacionNueva, new BigDecimal("500"), new BigDecimal("600")))
                 .thenThrow(new DataIntegrityViolationException("ORA-20916",
                         new SQLException("duplicada", "72000", 20916)));
         ReglaNegocioException dup = assertThrows(ReglaNegocioException.class, () -> service.crearConvocatoria(
-                "SA01", 2, 2026, hoy, hoy.plusDays(5), hoy.plusDays(10), hoy.plusDays(15),
+                "SA01", 2, 2027, inicioPrevio, finPrevio, autorizacionNueva, aplicacionNueva,
                 new BigDecimal("500"), new BigDecimal("600")));
         assertTrue(dup.getMessage().contains("Ya existe una convocatoria"));
 
@@ -152,6 +156,66 @@ class ConvocatoriaGestionServiceTest {
         assertThrows(ConvocatoriaNoEncontradaException.class,
                 () -> service.actualizarConvocatoria("SA01", 999L, hoy, hoy.plusDays(6),
                         hoy.plusDays(11), hoy.plusDays(16), new BigDecimal("550"), new BigDecimal("650")));
+    }
+
+    @Test
+        void crearPermiteFechasDelSemestreAnteriorParaAmbosPeriodos() {
+        LocalDate inicio = LocalDate.of(2027, 5, 4);
+        LocalDate fin = LocalDate.of(2027, 6, 4);
+        LocalDate autorizacion = LocalDate.of(2027, 8, 4);
+        LocalDate aplicacion = LocalDate.of(2027, 8, 15);
+        when(repository.crearConvocatoria("SA01", 1, 2027, inicio, fin, autorizacion,
+                aplicacion, new BigDecimal("600"), new BigDecimal("790")))
+                .thenReturn(900020L);
+
+        assertEquals(900020L, service.crearConvocatoria("SA01", 1, 2027, inicio, fin,
+                autorizacion, aplicacion, new BigDecimal("600"), new BigDecimal("790")));
+
+        LocalDate inicioPeriodoDos = LocalDate.of(2026, 11, 4);
+        LocalDate finPeriodoDos = LocalDate.of(2026, 11, 25);
+        LocalDate autorizacionPeriodoDos = LocalDate.of(2026, 12, 10);
+        LocalDate aplicacionPeriodoDos = LocalDate.of(2027, 1, 15);
+        when(repository.crearConvocatoria("SA01", 2, 2027, inicioPeriodoDos, finPeriodoDos,
+                autorizacionPeriodoDos, aplicacionPeriodoDos,
+                new BigDecimal("600"), new BigDecimal("790")))
+                .thenReturn(900021L);
+
+        assertEquals(900021L, service.crearConvocatoria("SA01", 2, 2027,
+                inicioPeriodoDos, finPeriodoDos, autorizacionPeriodoDos, aplicacionPeriodoDos,
+                new BigDecimal("600"), new BigDecimal("790")));
+    }
+
+    @Test
+    void crearRechazaInicioAnteriorAlSemestreInmediatoAnterior() {
+        ReglaNegocioException error = assertThrows(ReglaNegocioException.class,
+                () -> service.crearConvocatoria("SA01", 1, 2027,
+                        LocalDate.of(2026, 12, 31), LocalDate.of(2027, 5, 1),
+                        LocalDate.of(2027, 8, 1), LocalDate.of(2027, 8, 15),
+                        new BigDecimal("600"), new BigDecimal("790")));
+
+        assertTrue(error.getMessage().contains("semestre académico inmediato anterior"));
+    }
+
+    @Test
+    void crearRechazaAplicacionFueraDelPeriodoSeleccionado() {
+        ReglaNegocioException error = assertThrows(ReglaNegocioException.class,
+                () -> service.crearConvocatoria("SA01", 1, 2027,
+                        LocalDate.of(2027, 5, 4), LocalDate.of(2027, 6, 4),
+                        LocalDate.of(2027, 8, 4), LocalDate.of(2028, 1, 1),
+                        new BigDecimal("600"), new BigDecimal("790")));
+
+        assertTrue(error.getMessage().contains("dentro del periodo académico seleccionado"));
+    }
+
+    @Test
+    void crearRechazaPeriodoAcademicoDesconocido() {
+        ReglaNegocioException error = assertThrows(ReglaNegocioException.class,
+                () -> service.crearConvocatoria("SA01", 3, 2027,
+                        LocalDate.of(2027, 5, 4), LocalDate.of(2027, 6, 4),
+                        LocalDate.of(2027, 8, 4), LocalDate.of(2027, 8, 15),
+                        new BigDecimal("600"), new BigDecimal("790")));
+
+        assertTrue(error.getMessage().contains("periodo academico valido"));
     }
 
     @Test

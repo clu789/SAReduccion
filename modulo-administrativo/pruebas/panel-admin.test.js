@@ -579,7 +579,10 @@ const txt = (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null);
   doc.getElementById('formConvocatoria').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
   ok(txt(doc.getElementById('alertaValidacion')).includes('Orden de fechas inválido'), 'rechaza orden de fechas invalido');
 
-  doc.getElementById('fechaFin').value = '15/08/2027';
+  doc.getElementById('fechaFin').value = '04/06/2027';
+  doc.getElementById('fechaInicio').value = '04/05/2027';
+  doc.getElementById('fechaAutorizacion').value = '04/08/2027';
+  doc.getElementById('fechaAplicacion').value = '15/08/2027';
   doc.getElementById('montoInterno').value = '500.123';
   doc.getElementById('formConvocatoria').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
   ok(txt(doc.getElementById('alertaValidacion')).includes('2 decimales'), 'rechaza montos con mas de 2 decimales');
@@ -587,12 +590,33 @@ const txt = (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null);
     && txt(doc.getElementById('btnGuardarConvocatoria')) === 'Guardar convocatoria',
   'el botón Guardar sigue disponible después de un error de validación');
 
+  doc.getElementById('fechaInicio').value = '31/12/2026';
+  doc.getElementById('montoInterno').value = '500';
+  doc.getElementById('formConvocatoria').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  ok(txt(doc.getElementById('alertaValidacion')).includes('semestre académico inmediato anterior'),
+    'rechaza fechas de inicio anteriores al semestre previo permitido');
+
+  doc.getElementById('fechaInicio').value = '04/05/2027';
+  doc.getElementById('fechaAplicacion').value = '01/01/2028';
+  doc.getElementById('formConvocatoria').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  ok(txt(doc.getElementById('alertaValidacion')).includes('límite de aplicación debe estar dentro'),
+    'rechaza una fecha de aplicación fuera del semestre seleccionado');
+
+  doc.getElementById('fechaAplicacion').value = '15/08/2027';
   doc.getElementById('montoInterno').value = '500.50';
   doc.getElementById('formConvocatoria').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
   await espera(() => txt(doc.getElementById('alertaValidacion')).includes('900010'));
   const postConv = reqs.find((r) => r.metodo === 'POST' && r.url === '/api/admin/convocatorias');
   ok(postConv && postConv.cuerpo.montoTrabajador === 500.5 && postConv.headers['X-CSRF-TOKEN'] === 'tok-adm-1', 'alta de convocatoria envia POST con CSRF');
-  ok(postConv.cuerpo.fechaInicio === '2027-08-10' && postConv.cuerpo.fechaFin === '2027-08-15', 'alta convierte DD/MM/AAAA a ISO para el backend');
+  ok(postConv.cuerpo.fechaInicio === '2027-05-04'
+    && postConv.cuerpo.fechaFin === '2027-06-04'
+    && postConv.cuerpo.fechaLimiteAplicacion === '2027-08-15',
+  'permite abrir en mayo la convocatoria Agosto-Diciembre con aplicación dentro del semestre');
+  ok(postConv.cuerpo.fechaInicio === '2027-05-04'
+    && postConv.cuerpo.fechaFin === '2027-06-04'
+    && postConv.cuerpo.fechaLimiteAutorizacion === '2027-08-04'
+    && postConv.cuerpo.fechaLimiteAplicacion === '2027-08-15',
+  'alta convierte las cuatro fechas DD/MM/AAAA a ISO para el backend');
   await espera(() => !doc.getElementById('btnGuardarConvocatoria').disabled);
   ok(txt(doc.getElementById('btnGuardarConvocatoria')) === 'Guardar convocatoria'
     && !!doc.querySelector('#btnGuardarConvocatoria i.fa-floppy-disk'),

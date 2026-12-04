@@ -34,9 +34,9 @@
   /* ─────────────────────────────────────────────────────────────────────────
      VALIDACIÓN ESTRICTA DE FECHAS + ADVERTENCIA DE PLAZO PROLONGADO (Equipo 4)
      1. Bloqueo estricto:
+        - Inicio desde el comienzo del semestre académico inmediatamente anterior.
+        - La fecha límite de aplicación debe caer en el semestre seleccionado.
         - Duración máxima de 1 año (365 días entre inicio y límite de aplicación).
-        - Periodo 1 (Agosto - Diciembre): 01/08/anio al 31/12/anio.
-        - Periodo 2 (Enero - Junio)     : 01/01/anio al 30/06/anio.
      2. Advertencia preventiva (no bloquea, muestra aviso amarillo y confirma):
         - Periodo 1: si Límite de aplicación pasa del 31/08/anio (pagos en agosto).
         - Periodo 2: si Límite de aplicación pasa del 31/01/anio (pagos en enero).
@@ -61,38 +61,34 @@
       return 'La convocatoria no puede durar más de un año (máximo 365 días entre el inicio de solicitudes y el límite de aplicación).';
     }
 
-    let rangoInicio;
-    let rangoFin;
+    let inicioPeriodoAnterior;
+    let inicioPeriodoSeleccionado;
+    let finPeriodoSeleccionado;
     let etiquetaPeriodo;
-    let rangoLegible;
+    let rangoAplicacionLegible;
 
     if (periodo === 1) {
-      rangoInicio = `${anio}-08-01`;
-      rangoFin = `${anio}-12-31`;
+      inicioPeriodoAnterior = `${anio}-01-01`;
+      inicioPeriodoSeleccionado = `${anio}-08-01`;
+      finPeriodoSeleccionado = `${anio}-12-31`;
       etiquetaPeriodo = `Agosto - Diciembre ${anio}`;
-      rangoLegible = `01/08/${anio} al 31/12/${anio}`;
+      rangoAplicacionLegible = `01/08/${anio} al 31/12/${anio}`;
     } else if (periodo === 2) {
-      rangoInicio = `${anio}-01-01`;
-      rangoFin = `${anio}-06-30`;
+      inicioPeriodoAnterior = `${anio - 1}-08-01`;
+      inicioPeriodoSeleccionado = `${anio}-01-01`;
+      finPeriodoSeleccionado = `${anio}-06-30`;
       etiquetaPeriodo = `Enero - Junio ${anio}`;
-      rangoLegible = `01/01/${anio} al 30/06/${anio}`;
+      rangoAplicacionLegible = `01/01/${anio} al 30/06/${anio}`;
     } else {
       return 'Seleccione un periodo académico válido.';
     }
 
-    const listaFechas = [
-      { nombre: 'Inicio de solicitudes', valor: fechaInicio },
-      { nombre: 'Fin de solicitudes', valor: fechaFin },
-      { nombre: 'Límite de autorización', valor: fechaAutorizacion },
-      { nombre: 'Límite de aplicación', valor: fechaAplicacion },
-    ];
+    if (fechaInicio < inicioPeriodoAnterior) {
+      return `El inicio de solicitudes no puede ser anterior al semestre académico inmediato anterior a ${etiquetaPeriodo}.`;
+    }
 
-    const fueraDeRango = listaFechas
-      .filter((f) => f.valor < rangoInicio || f.valor > rangoFin)
-      .map((f) => f.nombre);
-
-    if (fueraDeRango.length > 0) {
-      return `Fechas fuera del periodo ${etiquetaPeriodo} (${rangoLegible}). Revise: ${fueraDeRango.join(', ')}.`;
+    if (fechaAplicacion < inicioPeriodoSeleccionado || fechaAplicacion > finPeriodoSeleccionado) {
+      return `El límite de aplicación debe estar dentro del periodo ${etiquetaPeriodo} (${rangoAplicacionLegible}).`;
     }
 
     return null;
@@ -323,7 +319,7 @@
       return;
     }
 
-    // Bloqueo estricto por duración mayor a un año o fechas fuera del periodo académico.
+    // Bloqueo por duración, semestre previo permitido y periodo de aplicación.
     const errorCoherencia = validarCoherenciaYDuracionFechas(periodo, anio, {
       fechaInicio,
       fechaFin,

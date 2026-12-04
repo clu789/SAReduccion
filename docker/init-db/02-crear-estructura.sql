@@ -4,7 +4,7 @@
 -- Define la estructura y las reglas de integridad del sistema.
 --
 -- OBJETIVO
---   Crear 22 tablas, 16 secuencias, triggers, índices y catálogos base.
+--   Crear 23 tablas, 16 secuencias, triggers, índices y catálogos base.
 --   Este archivo NO crea cuentas ni concede permisos a otros perfiles.
 --
 -- EJECUCIÓN

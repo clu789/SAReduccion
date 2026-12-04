@@ -285,11 +285,40 @@ BEGIN
     ok(SQLCODE = -20911, '12a. rechaza orden de fechas invalido (-20911)');
   END;
   BEGIN
-    PKG_ADMINISTRADOR.crear_convocatoria('SA01', 1, 2099,
-      TRUNC(SYSDATE), TRUNC(SYSDATE) + 10, TRUNC(SYSDATE) + 20, TRUNC(SYSDATE) + 30, 500, 650, v_conv_tmp);
+    SELECT id_periodo, anio INTO v_per, v_anio
+      FROM Convocatorias WHERE id_convocatoria = v_conv;
+    IF v_per=1 THEN
+      PKG_ADMINISTRADOR.crear_convocatoria('SA01', 2, v_anio+1,
+        TO_DATE(TO_CHAR(v_anio)||'-08-01','YYYY-MM-DD'),
+        TO_DATE(TO_CHAR(v_anio)||'-08-02','YYYY-MM-DD'),
+        TO_DATE(TO_CHAR(v_anio+1)||'-01-01','YYYY-MM-DD'),
+        TO_DATE(TO_CHAR(v_anio+1)||'-01-02','YYYY-MM-DD'), 500, 650, v_conv_tmp);
+    ELSE
+      PKG_ADMINISTRADOR.crear_convocatoria('SA01', 1, v_anio,
+        TO_DATE(TO_CHAR(v_anio)||'-01-01','YYYY-MM-DD'),
+        TO_DATE(TO_CHAR(v_anio)||'-01-02','YYYY-MM-DD'),
+        TO_DATE(TO_CHAR(v_anio)||'-08-01','YYYY-MM-DD'),
+        TO_DATE(TO_CHAR(v_anio)||'-08-02','YYYY-MM-DD'), 500, 650, v_conv_tmp);
+    END IF;
     ok(FALSE, '12b. convocatoria traslapada debe fallar');
   EXCEPTION WHEN OTHERS THEN
     ok(SQLCODE = -20917, '12b. rechaza convocatoria con intervalo traslapado (-20917)');
+  END;
+  BEGIN
+    PKG_ADMINISTRADOR.crear_convocatoria('SA01', 1, 2099,
+      DATE '2098-12-31', DATE '2099-01-02', DATE '2099-08-01', DATE '2099-08-02',
+      500, 650, v_conv_tmp);
+    ok(FALSE, '12c. inicio anterior al semestre previo permitido debe fallar');
+  EXCEPTION WHEN OTHERS THEN
+    ok(SQLCODE = -20911, '12c. rechaza inicio anterior al semestre previo permitido');
+  END;
+  BEGIN
+    PKG_ADMINISTRADOR.crear_convocatoria('SA01', 2, 2099,
+      DATE '2098-11-01', DATE '2098-11-02', DATE '2099-06-30', DATE '2099-07-01',
+      500, 650, v_conv_tmp);
+    ok(FALSE, '12d. aplicacion fuera del semestre seleccionado debe fallar');
+  EXCEPTION WHEN OTHERS THEN
+    ok(SQLCODE = -20911, '12d. rechaza aplicacion fuera del semestre seleccionado');
   END;
 
   -- 13. Eliminar convocatoria solo sin solicitudes; el historial no bloquea.
@@ -301,21 +330,28 @@ BEGIN
   END;
 
   PKG_ADMINISTRADOR.crear_convocatoria('SA01', 1, 2199,
-    DATE '2199-01-01', DATE '2199-01-10', DATE '2199-01-20', DATE '2199-01-30',
+    DATE '2199-05-01', DATE '2199-05-10', DATE '2199-08-20', DATE '2199-08-30',
     500, 650, v_conv_tmp);
   PKG_ADMINISTRADOR.eliminar_convocatoria('SA01', v_conv_tmp);
   SELECT COUNT(*) INTO v_n FROM Convocatorias WHERE id_convocatoria = v_conv_tmp;
   ok(v_n = 0, '13b. elimina convocatoria vacia');
 
   PKG_ADMINISTRADOR.crear_convocatoria('SA01', 2, 2199,
-    DATE '2199-02-01', DATE '2199-02-10', DATE '2199-02-20', DATE '2199-03-01',
+    DATE '2198-11-01', DATE '2198-11-10', DATE '2199-02-20', DATE '2199-03-01',
     500, 650, v_conv_tmp);
+  BEGIN
+    PKG_ADMINISTRADOR.actualizar_fechas_convocatoria('SA01', v_conv_tmp,
+      DATE '2198-11-02', DATE '2198-11-11', DATE '2199-06-30', DATE '2199-07-01');
+    ok(FALSE, '13c. actualizacion con aplicacion fuera del semestre debe fallar');
+  EXCEPTION WHEN OTHERS THEN
+    ok(SQLCODE = -20911, '13c. actualizacion rechaza aplicacion fuera del semestre');
+  END;
   PKG_ADMINISTRADOR.actualizar_fechas_convocatoria('SA01', v_conv_tmp,
-    DATE '2199-02-02', DATE '2199-02-11', DATE '2199-02-21', DATE '2199-03-02');
+    DATE '2198-11-02', DATE '2198-11-11', DATE '2199-02-21', DATE '2199-03-02');
   PKG_ADMINISTRADOR.eliminar_convocatoria('SA01', v_conv_tmp);
   SELECT COUNT(*) INTO v_n FROM Convocatorias WHERE id_convocatoria = v_conv_tmp;
   SELECT COUNT(*) INTO v_n2 FROM Historial_Convocatorias WHERE id_convocatoria = v_conv_tmp;
-  ok(v_n = 0 AND v_n2 = 0, '13c. elimina convocatoria sin solicitudes y su historial');
+  ok(v_n = 0 AND v_n2 = 0, '13d. elimina convocatoria sin solicitudes y su historial');
 
   -- 13. Aspirante con doble periodo desambiguado a convocatoria abierta.
   PKG_ASPIRANTE.validar_aspirante('F2026A001', 'MOPA080512MDFRNN01', v_ficha, v_per, v_anio);

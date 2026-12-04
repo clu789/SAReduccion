@@ -795,10 +795,9 @@ CREATE OR REPLACE PACKAGE BODY PKG_ADMINISTRADOR AS
  -- EXCEPTION WHEN OTHERS THEN ROLLBACK TO sp_aplicar; RAISE;
  -- END;
 
- -- Equipo 4: valida duracion maxima de 1 anio (365 dias) y que todas las fechas
- -- coincidan con el rango exacto del periodo y anio academico:
- --   Periodo 1 (Agosto - Diciembre): 01/08/anio a 31/12/anio
- --   Periodo 2 (Enero - Junio)     : 01/01/anio a 30/06/anio
+ -- La convocatoria puede abrir durante el semestre academico anterior,
+ -- pero su limite de aplicacion debe quedar dentro del periodo seleccionado.
+ -- Tambien conserva la duracion maxima de 365 dias.
  PROCEDURE validar_rango_periodo_conv(
    p_periodo NUMBER,
    p_anio NUMBER,
@@ -808,36 +807,43 @@ CREATE OR REPLACE PACKAGE BODY PKG_ADMINISTRADOR AS
    p_limite_aplicacion DATE,
    p_codigo_error NUMBER
  ) IS
-   v_min DATE;
-   v_max DATE;
+   v_inicio_periodo_anterior DATE;
+   v_inicio_periodo DATE;
+   v_fin_periodo DATE;
  BEGIN
    IF (TRUNC(p_limite_aplicacion) - TRUNC(p_inicio)) > 365 THEN
      RAISE_APPLICATION_ERROR(p_codigo_error, 'La convocatoria no puede durar mas de un anio');
    END IF;
    IF p_periodo = 1 THEN
-     v_min := TO_DATE(TO_CHAR(p_anio) || '-08-01', 'YYYY-MM-DD');
-     v_max := TO_DATE(TO_CHAR(p_anio) || '-12-31', 'YYYY-MM-DD');
+     v_inicio_periodo_anterior := TO_DATE(TO_CHAR(p_anio) || '-01-01', 'YYYY-MM-DD');
+     v_inicio_periodo := TO_DATE(TO_CHAR(p_anio) || '-08-01', 'YYYY-MM-DD');
+     v_fin_periodo := TO_DATE(TO_CHAR(p_anio) || '-12-31', 'YYYY-MM-DD');
    ELSIF p_periodo = 2 THEN
-     v_min := TO_DATE(TO_CHAR(p_anio) || '-01-01', 'YYYY-MM-DD');
-     v_max := TO_DATE(TO_CHAR(p_anio) || '-06-30', 'YYYY-MM-DD');
+     v_inicio_periodo_anterior := TO_DATE(TO_CHAR(p_anio - 1) || '-08-01', 'YYYY-MM-DD');
+     v_inicio_periodo := TO_DATE(TO_CHAR(p_anio) || '-01-01', 'YYYY-MM-DD');
+     v_fin_periodo := TO_DATE(TO_CHAR(p_anio) || '-06-30', 'YYYY-MM-DD');
    ELSE
      RAISE_APPLICATION_ERROR(p_codigo_error, 'Periodo academico invalido');
    END IF;
-   IF TRUNC(p_inicio) < v_min OR TRUNC(p_inicio) > v_max
-      OR TRUNC(p_fin) < v_min OR TRUNC(p_fin) > v_max
-      OR TRUNC(p_limite_autorizacion) < v_min OR TRUNC(p_limite_autorizacion) > v_max
-      OR TRUNC(p_limite_aplicacion) < v_min OR TRUNC(p_limite_aplicacion) > v_max THEN
+   IF TRUNC(p_inicio) < v_inicio_periodo_anterior THEN
+     RAISE_APPLICATION_ERROR(
+       p_codigo_error,
+       'El inicio de solicitudes no puede ser anterior al semestre academico inmediato anterior'
+     );
+   END IF;
+   IF TRUNC(p_limite_aplicacion) < v_inicio_periodo
+      OR TRUNC(p_limite_aplicacion) > v_fin_periodo THEN
      IF p_periodo = 2 THEN
        RAISE_APPLICATION_ERROR(
          p_codigo_error,
-         'Las fechas del periodo Enero-Junio ' || p_anio ||
-         ' deben estar entre el 01/01/' || p_anio || ' y el 30/06/' || p_anio
+         'El limite de aplicacion del periodo Enero-Junio ' || p_anio ||
+         ' debe estar entre el 01/01/' || p_anio || ' y el 30/06/' || p_anio
        );
      ELSE
        RAISE_APPLICATION_ERROR(
          p_codigo_error,
-         'Las fechas del periodo Agosto-Diciembre ' || p_anio ||
-         ' deben estar entre el 01/08/' || p_anio || ' y el 31/12/' || p_anio
+         'El limite de aplicacion del periodo Agosto-Diciembre ' || p_anio ||
+         ' debe estar entre el 01/08/' || p_anio || ' y el 31/12/' || p_anio
        );
      END IF;
    END IF;

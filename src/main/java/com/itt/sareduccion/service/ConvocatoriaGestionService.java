@@ -172,6 +172,9 @@ public class ConvocatoriaGestionService {
                     + "inicio, fin, autorizacion y aplicacion.");
         }
 
+        validarFechasPeriodo(periodo, anio, fechaInicio, fechaLimiteAplicacion,
+            "crear_convocatoria");
+
         if (fechaLimiteAutorizacion.isBefore(LocalDate.now())) {
             throw rechazo("crear_convocatoria", "PLAZO_AUTORIZACION_VENCIDO",
                     "No se puede crear una convocatoria "
@@ -320,6 +323,39 @@ public class ConvocatoriaGestionService {
                     + " debe ser positivo o cero, "
                     + "menor a 100000000 y tener "
                     + "maximo dos decimales.");
+        }
+    }
+
+    private void validarFechasPeriodo(Integer periodo, Integer anio,
+            LocalDate fechaInicio, LocalDate fechaLimiteAplicacion, String operacion) {
+        LocalDate inicioPeriodoAnterior;
+        LocalDate inicioPeriodoSeleccionado;
+        LocalDate finPeriodoSeleccionado;
+
+        if (periodo == 1) {
+            inicioPeriodoAnterior = LocalDate.of(anio, 1, 1);
+            inicioPeriodoSeleccionado = LocalDate.of(anio, 8, 1);
+            finPeriodoSeleccionado = LocalDate.of(anio, 12, 31);
+        } else if (Integer.valueOf(2).equals(periodo)) {
+            inicioPeriodoAnterior = LocalDate.of(anio - 1, 8, 1);
+            inicioPeriodoSeleccionado = LocalDate.of(anio, 1, 1);
+            finPeriodoSeleccionado = LocalDate.of(anio, 6, 30);
+        } else {
+            throw rechazo(operacion, "PERIODO_INVALIDO",
+                    "Seleccione un periodo academico valido.");
+        }
+
+        if (fechaInicio.isBefore(inicioPeriodoAnterior)) {
+            throw rechazo(operacion, "FECHAS_FUERA_DEL_PERIODO",
+                    "El inicio de solicitudes no puede ser anterior "
+                    + "al semestre académico inmediato anterior.");
+        }
+
+        if (fechaLimiteAplicacion.isBefore(inicioPeriodoSeleccionado)
+                || fechaLimiteAplicacion.isAfter(finPeriodoSeleccionado)) {
+            throw rechazo(operacion, "FECHAS_FUERA_DEL_PERIODO",
+                    "El límite de aplicación debe estar dentro "
+                    + "del periodo académico seleccionado.");
         }
     }
 
