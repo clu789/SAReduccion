@@ -1,0 +1,266 @@
+/* ============================================================
+   ENCABEZADO Y PIE DE PAGINA - Modulo Solicitante (estudiantes y aspirantes)
+   Sistema de Reduccion de Monto de Inscripcion
+
+   Reune todos los estilos del encabezado (logos y barra azul) y
+   del pie de las paginas del modulo. Se carga despues de los demas
+   CSS para conservar el mismo orden de la cascada que tenian estas
+   reglas en sus archivos de origen.
+   ============================================================ */
+
+
+/* ── Encabezado y barra (itt-base.css) ── */
+
+/* ──────────────────────────────────────────
+   HEADER / NAVBAR
+   Logos sobre el fondo de la página y barra redondeada del ancho del contenido.
+────────────────────────────────────────── */
+.itt-header {
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.itt-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.itt-header-top img.logo-header {
+  max-height: 64px;
+  object-fit: contain;
+}
+
+.itt-header-brand {
+  text-align: center;
+  flex: 1;
+}
+
+.itt-header-brand .nombre-tnm {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--itt-texto-claro);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.itt-header-brand .nombre-sistema {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--itt-azul);
+  letter-spacing: .02em;
+}
+
+.itt-navbar {
+  background: var(--itt-azul);
+  border-radius: 4px;
+  padding: 0 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+}
+
+.itt-navbar-links {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 4px;
+}
+
+.itt-navbar-links li a {
+  display: block;
+  padding: 10px 16px;
+  color: rgba(255,255,255,.85);
+  font-size: .875rem;
+  font-weight: 500;
+  border-radius: 3px;
+  transition: background var(--transition), color var(--transition);
+  text-decoration: none;
+}
+
+.itt-navbar-links li a:hover,
+.itt-navbar-links li a.activo {
+  background-color: rgba(255,255,255,.18);
+  color: var(--itt-blanco);
+}
+
+.itt-navbar-links li a.activo {
+  border-bottom: 2px solid rgba(255,255,255,.7);
+}
+
+.itt-navbar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255,255,255,.9);
+  font-size: .875rem;
+}
+
+.itt-navbar-user i { font-size: 1.1rem; }
+
+.btn-cerrar-sesion {
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,.9);
+  padding: 8px 10px;
+  border-radius: var(--radio-btn);
+  font: inherit;
+  font-size: .875rem;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+.btn-cerrar-sesion:hover { background: rgba(255,255,255,.15); color: var(--itt-blanco); }
+
+
+/* ── Pie (itt-base.css) ── */
+
+/* ──────────────────────────────────────────
+   FOOTER
+────────────────────────────────────────── */
+.itt-footer {
+  background-color: var(--itt-azul);
+  color: rgba(255,255,255,.7);
+  text-align: center;
+  padding: 14px 20px;
+  font-size: .8rem;
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+/* El pie queda al final aunque alguna extensión inserte nodos después de él. */
+body > footer.itt-footer { order: 100; }
+
+.itt-footer a { color: rgba(255,255,255,.85); }
+.itt-footer a:hover { color: var(--itt-blanco); }
+
+@media (max-width: 768px) {
+  .itt-header { padding: 0 16px; }
+  .itt-header-top { flex-direction: column; gap: 8px; text-align: center; padding: 8px 0; }
+  .itt-navbar { flex-direction: column; align-items: flex-start; padding: 8px 16px; gap: 6px; }
+  .itt-navbar-links { flex-wrap: wrap; }
+}
+
+/* Algunas extensiones del navegador reservan espacio bajo el pie mediante
+   padding/margen en body; sin ese espacio el pie vuelve al final del viewport. */
+body { padding-bottom: 0 !important; margin-bottom: 0 !important; }
+
+
+/* ── Barra del panel del solicitante (solicitante.css) ── */
+
+.itt-navbar-sistema {
+  color: var(--itt-blanco);
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.itt-navbar-sistema span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* La imagen institucional se ajusta al ancho disponible en lugar de recortarse. */
+.itt-header-top img.logo-header { max-width: 100%; height: auto; }
+
+.panel-solicitante .itt-header-top img.logo-header { max-height: 90px; }
+
+@media (max-width: 768px) {
+  /* La barra se mantiene en un renglón: sistema a la izquierda, usuario a la derecha. */
+  .panel-solicitante .itt-navbar {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 6px 12px;
+  }
+  .panel-solicitante .itt-navbar-user { width: auto; flex-shrink: 0; }
+}
+
+@media (max-width: 600px) {
+  .panel-solicitante .itt-header { padding: 0 12px; }
+  .itt-navbar-sistema { font-size: 15px; }
+}
+
+@media (max-width: 360px) {
+  #nombre-usuario-nav { display: none; }
+  .panel-solicitante .itt-navbar-links li a i { display: none; }
+}
+
+
+/* ── Login: banda institucional y pie (solicitante.css) ── */
+
+#pagina-login-estudiante .login-institucion {
+  width: 100%;
+  max-width: 920px;
+  overflow: hidden;
+  border-bottom: 3px solid #337ab7;
+  border-radius: 3px;
+  background: #fff;
+  position: relative;
+  z-index: 1;
+}
+
+#pagina-login-estudiante .login-header-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#pagina-login-estudiante .login-institucion {
+  max-width: 920px;
+  margin: 0 auto 14px;
+  overflow: hidden;
+  border-bottom: 0;
+  border-radius: 3px;
+  background: #fff;
+  position: relative;
+  z-index: 1;
+}
+
+#pagina-login-estudiante .login-header-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#pagina-login-estudiante .login-page-footer {
+  margin-top: 24px;
+  color: #777;
+  font-size: .78rem;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  #pagina-login-estudiante .login-institucion {
+    max-width: 100%;
+    margin-bottom: 10px;
+    overflow: visible;
+    background: transparent;
+  }
+  #pagina-login-estudiante .login-header-image {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+}
+
+
+/* ── Barra del formulario (formulario.css) ── */
+
+/* --- Barra azul: título del formulario con la densidad del panel --- */
+#pagina-formulario-dinamico .itt-navbar-sistema { font-size: 15px; }
+#pagina-formulario-dinamico .itt-navbar-user a.btn-cerrar-sesion { text-decoration: none; }
+
+@media (max-width: 600px) {
+  #pagina-formulario-dinamico .itt-header-top { justify-content: center; padding: 8px 12px; }
+}

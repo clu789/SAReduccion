@@ -50,107 +50,11 @@
 .itt-otp__ayuda { font-size: .85rem; margin: 0 0 10px; }
 .itt-otp__campo { letter-spacing: .3em; font-size: 1.15rem; text-align: center; }
 
-/* Barra de navegación compartida */
-.itt-nav {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 8px 16px;
-  background: var(--itt-azul, #1b396a);
-  color: #ffffff;
-  font-size: .88rem;
-}
-.itt-nav[hidden] { display: none; }
-.itt-nav__grupo { position: relative; }
-.itt-nav__boton,
-.itt-nav__salir {
-  background: transparent;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, .65);
-  border-radius: 4px;
-  padding: 6px 12px;
-  font: inherit;
-  cursor: pointer;
-}
-.itt-nav__boton:hover,
-.itt-nav__salir:hover { background: rgba(255, 255, 255, .16); color: #ffffff; }
-
-/* Entradas de la barra unidas como un grupo de botones */
-.itt-nav__vistas { display: inline-flex; align-items: stretch; }
-.itt-nav__vistas .itt-nav__boton {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 100%;
-  border-radius: 0;
-  text-decoration: none;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-.itt-nav__vistas .itt-nav__boton:hover { text-decoration: none; }
-/* Botones de navegación se integran como pestañas. */
-.itt-nav__vistas .itt-nav__boton { border-color: transparent; }
-.itt-nav__vistas .itt-nav__grupo + .itt-nav__grupo .itt-nav__boton { margin-left: -1px; }
-.itt-nav__vistas .itt-nav__grupo:first-child .itt-nav__boton { border-radius: 4px 0 0 4px; }
-.itt-nav__vistas .itt-nav__grupo:last-child .itt-nav__boton { border-radius: 0 4px 4px 0; }
-.itt-nav__vistas .itt-nav__grupo:only-child .itt-nav__boton { border-radius: 4px; }
-/* Botón de la sección actual: fondo blanco y texto azul */
-.itt-nav__boton--activo,
-.itt-nav__boton--activo:hover {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: var(--itt-azul, #1b396a);
-  font-weight: 600;
-}
-.itt-nav__usuario { margin-left: auto; }
-.itt-nav__cuenta { margin-left: auto; }
-.itt-nav__cuenta-boton { border-color: transparent; }
-.itt-nav__cuenta-boton:hover { background: rgba(255, 255, 255, .16); }
-.itt-nav__menu {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  z-index: 1000;
-  min-width: 220px;
-  margin: 0;
-  padding: 6px 0;
-  list-style: none;
-  background: #ffffff;
-  border: 1px solid #cbd2d9;
-  border-radius: 4px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
-}
-.itt-nav__menu[hidden] { display: none; }
-.itt-nav__menu a { display: flex; align-items: center; gap: 8px; padding: 9px 16px; color: #1f2933; text-decoration: none; }
-.itt-nav__menu a:hover,
-.itt-nav__menu a:focus { background: #eef2f7; }
-.itt-nav__menu a[aria-current="page"] { font-weight: 700; border-left: 3px solid var(--itt-azul, #1b396a); }
-.itt-nav__cuenta-menu { left: auto; right: 0; }
-.itt-nav__menu-accion {
-  display: block;
-  width: 100%;
-  padding: 9px 16px;
-  border: 0;
-  background: transparent;
-  color: #1f2933;
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-}
-.itt-nav__menu-accion:hover,
-.itt-nav__menu-accion:focus { background: #eef2f7; }
+/* La barra de navegacion (.itt-nav) solo la usa el modulo administrativo:
+   sus estilos estan en modulo-administrativo/css/encabezado-pie-admin.css */
 
 /* Foco visible en todos los controles propios */
-.itt-captcha__boton:focus-visible,
-.itt-nav__boton:focus-visible,
-.itt-nav__salir:focus-visible,
-.itt-nav__menu a:focus-visible {
+.itt-captcha__boton:focus-visible {
   outline: 3px solid #f59e0b;
   outline-offset: 2px;
-}
-
-@media (max-width: 560px) {
-  .itt-nav { flex-wrap: wrap; }
-  .itt-nav__usuario { margin-left: 0; flex-basis: 100%; order: 3; }
-  .itt-nav__cuenta { margin-left: 0; }
 }

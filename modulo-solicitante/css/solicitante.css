@@ -243,20 +243,6 @@
   line-height: 1.43;
 }
 
-.itt-navbar-sistema {
-  color: var(--itt-blanco);
-  font-size: 18px;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
-.itt-navbar-sistema span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .panel-sii {
   background: var(--itt-blanco);
   border: 1px solid var(--sii-borde);
@@ -693,25 +679,10 @@
 
 .btn-itt[disabled] { opacity: .6; cursor: not-allowed; transform: none; }
 
-/* La imagen institucional se ajusta al ancho disponible en lugar de recortarse. */
-.itt-header-top img.logo-header { max-width: 100%; height: auto; }
-
-.panel-solicitante .itt-header-top img.logo-header { max-height: 90px; }
-
 .modal-box { max-height: calc(100vh - 32px); overflow-y: auto; }
 
 /* ── Tabletas (panel del solicitante) ── */
 @media (max-width: 768px) {
-  /* La barra se mantiene en un renglón: sistema a la izquierda, usuario a la derecha. */
-  .panel-solicitante .itt-navbar {
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: nowrap;
-    gap: 8px;
-    padding: 6px 12px;
-  }
-  .panel-solicitante .itt-navbar-user { width: auto; flex-shrink: 0; }
-
   /* Información personal en una columna: ficha arriba y datos abajo. */
   .info-personal { grid-template-columns: 1fr; gap: 16px; }
   .info-personal-detalle { padding-top: 0; }
@@ -720,9 +691,6 @@
 
 /* ── Teléfonos ── */
 @media (max-width: 600px) {
-  .panel-solicitante .itt-header { padding: 0 12px; }
-  .itt-navbar-sistema { font-size: 15px; }
-
   .panel-solicitante .itt-main { padding: 16px 12px; }
   .itt-main h2:not(.panel-sii-encabezado) { font-size: 1.2rem; }
   .card-itt-body { padding: 14px; }
@@ -771,11 +739,6 @@
   .modal-footer .btn-itt { width: 100%; justify-content: center; }
 }
 
-@media (max-width: 360px) {
-  #nombre-usuario-nav { display: none; }
-  .panel-solicitante .itt-navbar-links li a i { display: none; }
-}
-
 .icono-titulo-seccion { color: var(--itt-azul-claro); }
 .input-mayusculas { text-transform: uppercase; }
 .btn-login-submit { margin-top: 8px; justify-content: center; }
@@ -794,23 +757,6 @@
 
 #pagina-login-estudiante .login-wrapper::before,
 #pagina-login-estudiante .login-wrapper::after { display: none; }
-
-#pagina-login-estudiante .login-institucion {
-  width: 100%;
-  max-width: 920px;
-  overflow: hidden;
-  border-bottom: 3px solid #337ab7;
-  border-radius: 3px;
-  background: #fff;
-  position: relative;
-  z-index: 1;
-}
-
-#pagina-login-estudiante .login-header-image {
-  display: block;
-  width: 100%;
-  height: auto;
-}
 
 #pagina-login-estudiante .login-card {
   max-width: 420px;
@@ -975,23 +921,6 @@
   color: #333;
 }
 
-#pagina-login-estudiante .login-institucion {
-  max-width: 920px;
-  margin: 0 auto 14px;
-  overflow: hidden;
-  border-bottom: 0;
-  border-radius: 3px;
-  background: #fff;
-  position: relative;
-  z-index: 1;
-}
-
-#pagina-login-estudiante .login-header-image {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 #pagina-login-estudiante .login-portal-nav {
   display: flex;
   align-items: stretch;
@@ -1126,13 +1055,6 @@
   align-self: flex-end;
 }
 
-#pagina-login-estudiante .login-page-footer {
-  margin-top: 24px;
-  color: #777;
-  font-size: .78rem;
-  text-align: center;
-}
-
 #pagina-login-estudiante .login-card .login-ayuda {
   margin: 14px 0 0;
   font-size: .76rem;
@@ -1171,20 +1093,4 @@
   }
   #pagina-login-estudiante .login-panel__content { padding: 16px 12px; }
   #pagina-login-estudiante .login-form-panel { max-width: 300px; }
-}
-
-@media (max-width: 640px) {
-  #pagina-login-estudiante .login-institucion {
-    max-width: 100%;
-    margin-bottom: 10px;
-    overflow: visible;
-    background: transparent;
-  }
-  #pagina-login-estudiante .login-header-image {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    margin: 0 auto;
-  }
 }

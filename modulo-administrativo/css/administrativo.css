@@ -647,22 +647,6 @@
   margin: 0 auto;
 }
 
-#pagina-login-admin .login-admin-institucion {
-  width: 100%;
-  max-width: 920px;
-  margin: 0 auto 14px;
-  overflow: hidden;
-  border-bottom: 0;
-  border-radius: 3px;
-  background: #fff;
-}
-
-#pagina-login-admin .login-admin-header-image {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 #pagina-login-admin .login-admin-nav {
   display: flex;
   align-items: center;
@@ -810,13 +794,6 @@
   line-height: 1.5;
 }
 
-#pagina-login-admin .login-admin-footer {
-  margin-top: 24px;
-  color: #777;
-  font-size: .78rem;
-  text-align: center;
-}
-
 #pagina-login-admin .mensaje-error.visible { display: block; }
 
 @keyframes login-giro { to { transform: rotate(360deg); } }
@@ -825,23 +802,6 @@
   #pagina-login-admin .login-admin-wrapper { padding: 12px; }
   #pagina-login-admin .login-admin-nav { min-height: 46px; padding: 0 12px; }
   #pagina-login-admin .login-admin-card { max-width: 300px; }
-}
-
-@media (max-width: 640px) {
-  #pagina-login-admin .login-admin-institucion {
-    width: 100%;
-    max-width: 100%;
-    margin-bottom: 10px;
-    overflow: visible;
-    background: transparent;
-  }
-  #pagina-login-admin .login-admin-header-image {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    margin: 0 auto;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -906,16 +866,6 @@ fieldset:disabled .campo-fecha-boton {
   opacity: .55;
   cursor: not-allowed;
 }
-
-/* El pie queda al final aunque alguna extensión inserte nodos después de él. */
-body > footer.itt-footer,
-body > footer.footer-blue-itt {
-  order: 100;
-}
-
-/* Algunas extensiones del navegador reservan espacio bajo el pie mediante
-   padding/margen en body; sin ese espacio el pie vuelve al final del viewport. */
-body { padding-bottom: 0 !important; margin-bottom: 0 !important; }
 
 /* Login administrativo ("Fondo portal admin"): tamaños del rediseño.
    Van en clases porque la CSP de nginx no permite estilos en línea. */

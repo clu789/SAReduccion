@@ -88,10 +88,6 @@
 .alerta { flex-wrap: wrap; }
 .btn-itt { text-decoration: none; }
 
-/* --- Barra azul: título del formulario con la densidad del panel --- */
-#pagina-formulario-dinamico .itt-navbar-sistema { font-size: 15px; }
-#pagina-formulario-dinamico .itt-navbar-user a.btn-cerrar-sesion { text-decoration: none; }
-
 /* Alertas generadas por JS: look Bootstrap 3 (alert-info / alert-warning / etc.) */
 #pagina-formulario-dinamico .alerta {
   padding: 15px;
@@ -217,7 +213,6 @@
 
 /* Telefonos */
 @media (max-width: 600px) {
-  #pagina-formulario-dinamico .itt-header-top { justify-content: center; padding: 8px 12px; }
   .opcion-radio { padding: 8px 10px; }
   .especificacion { margin-left: 8px; }
   #barra-botones { flex-direction: column-reverse; }

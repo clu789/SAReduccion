@@ -1,0 +1,492 @@
+/* ============================================================
+   ENCABEZADO Y PIE DE PAGINA - Modulo Administrativo
+   Sistema de Reduccion de Monto de Inscripcion
+
+   Reune todos los estilos del encabezado (logos y barra azul) y
+   del pie de las paginas del modulo. Se carga despues de los demas
+   CSS para conservar el mismo orden de la cascada que tenian estas
+   reglas en sus archivos de origen.
+   ============================================================ */
+
+
+/* ── Encabezado y barra (itt-base.css) ── */
+
+/* ──────────────────────────────────────────
+   HEADER / NAVBAR
+────────────────────────────────────────── */
+.itt-header {
+  background-color: var(--itt-blanco);
+  border-bottom: 3px solid var(--itt-azul);
+  box-shadow: 0 2px 6px rgba(0,0,0,.15);
+  padding: 0;
+}
+
+#pagina-panel-admin .itt-header {
+  background-color: var(--adm-fondo, #EBEBEB);
+  border-bottom: none;
+  box-shadow: none;
+}
+
+.itt-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 24px;
+  border-bottom: 1px solid var(--itt-gris-borde);
+}
+
+#pagina-panel-admin .itt-header-top {
+  max-width: 1052px;
+  width: calc(100% - 48px);
+  margin: 14px auto 0;
+  background-color: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.itt-header-top img.logo-header {
+  max-height: 64px;
+  object-fit: contain;
+}
+
+#pagina-panel-admin .itt-header-top img.logo-header {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  max-width: 100%;
+}
+
+.itt-header-brand {
+  text-align: center;
+  flex: 1;
+}
+
+.itt-header-brand .nombre-tnm {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--itt-texto-claro);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.itt-header-brand .nombre-sistema {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--itt-azul);
+  letter-spacing: .02em;
+}
+
+.itt-navbar {
+  background: linear-gradient(135deg, var(--itt-azul) 0%, var(--itt-azul-medio) 100%);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+
+/* Barra de menú azul (como en convocatorias), conservando el ancho y los
+   bordes redondeados del encabezado del panel. */
+#pagina-panel-admin .itt-navbar {
+  background: var(--adm-azul, #337AB7);
+  border: 1px solid var(--adm-azul-hover, #2E6DA4);
+  border-bottom: 3px solid var(--adm-azul-link-hover, #23527C);
+  border-radius: var(--adm-radio-sm, 4px);
+  max-width: 1052px;
+  width: calc(100% - 48px);
+  margin: 14px auto;
+  padding: 0 16px;
+}
+
+#pagina-panel-admin .itt-nav {
+  color: #FFFFFF;
+}
+
+#pagina-panel-admin .itt-nav__boton,
+#pagina-panel-admin .itt-nav__salir {
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+#pagina-panel-admin .itt-nav__boton:hover,
+#pagina-panel-admin .itt-nav__salir:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Las secciones se muestran como pestañas y la cuenta conserva su estilo. */
+#pagina-panel-admin .itt-nav__vistas .itt-nav__boton {
+  border-color: transparent;
+}
+
+/* Botón de la sección actual: fondo blanco y texto azul del panel */
+#pagina-panel-admin .itt-nav__boton--activo,
+#pagina-panel-admin .itt-nav__boton--activo:hover {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: var(--adm-azul, #337AB7);
+}
+
+.itt-navbar-links {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 4px;
+}
+
+.itt-navbar-links li a {
+  display: block;
+  padding: 10px 16px;
+  color: rgba(255,255,255,.85);
+  font-size: .875rem;
+  font-weight: 500;
+  border-radius: 3px;
+  transition: background var(--transition), color var(--transition);
+  text-decoration: none;
+}
+
+#pagina-panel-admin .itt-navbar-links li a {
+  color: var(--adm-navbar-text, #777777);
+}
+
+.itt-navbar-links li a:hover,
+.itt-navbar-links li a.activo {
+  background-color: rgba(255,255,255,.18);
+  color: var(--itt-blanco);
+}
+
+#pagina-panel-admin .itt-navbar-links li a:hover {
+  background-color: rgba(51, 122, 183, 0.08);
+  color: var(--adm-azul-link-hover, #23527C);
+}
+
+#pagina-panel-admin .itt-navbar-links li a.activo {
+  background-color: rgba(51, 122, 183, 0.12);
+  color: var(--adm-azul, #337AB7);
+  border-bottom: 2px solid var(--adm-azul, #337AB7);
+}
+
+.itt-navbar-links li a.activo {
+  border-bottom: 2px solid var(--itt-azul-claro);
+}
+
+.itt-navbar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255,255,255,.9);
+  font-size: .875rem;
+}
+
+#pagina-panel-admin .itt-navbar-user {
+  color: var(--adm-navbar-text, #777777);
+}
+
+.itt-navbar-user i { font-size: 1.1rem; }
+
+.btn-cerrar-sesion {
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.35);
+  color: var(--itt-blanco);
+  padding: 5px 12px;
+  border-radius: var(--radio-btn);
+  font-size: .8rem;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.btn-cerrar-sesion:hover { background: rgba(255,255,255,.28); }
+
+#pagina-panel-admin .btn-cerrar-sesion {
+  background: rgba(51, 122, 183, 0.08);
+  border: 1px solid rgba(51, 122, 183, 0.3);
+  color: var(--adm-azul, #337AB7);
+}
+#pagina-panel-admin .btn-cerrar-sesion:hover { background: rgba(51, 122, 183, 0.15); }
+
+
+/* ── Pie (itt-base.css) ── */
+
+/* ──────────────────────────────────────────
+   FOOTER
+────────────────────────────────────────── */
+.itt-footer {
+  background-color: var(--itt-azul);
+  color: rgba(255,255,255,.7);
+  text-align: center;
+  padding: 14px 20px;
+  font-size: .8rem;
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+/* El pie queda al final aunque alguna extensión inserte nodos después de él. */
+body > footer.itt-footer { order: 100; }
+
+#pagina-panel-admin .itt-footer {
+  background-color: var(--adm-azul, #337AB7);
+  color: rgba(255,255,255,.9);
+}
+
+.itt-footer a { color: rgba(255,255,255,.85); }
+.itt-footer a:hover { color: var(--itt-blanco); }
+
+@media (max-width: 768px) {
+  .itt-header-top { flex-direction: column; gap: 8px; text-align: center; padding: 12px 16px; }
+  .itt-navbar { flex-direction: column; align-items: flex-start; padding: 8px 16px; gap: 6px; }
+  .itt-navbar-links { flex-wrap: wrap; }
+}
+
+#pagina-panel-admin .itt-header-top{justify-content:center;}
+#pagina-panel-admin .itt-header-top .logo-header{margin-left:auto;margin-right:auto;}
+
+
+/* ── Login administrativo: banda institucional y pie (administrativo.css) ── */
+
+#pagina-login-admin .login-admin-institucion {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto 14px;
+  overflow: hidden;
+  border-bottom: 0;
+  border-radius: 3px;
+  background: #fff;
+}
+
+#pagina-login-admin .login-admin-header-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#pagina-login-admin .login-admin-footer {
+  margin-top: 24px;
+  color: #777;
+  font-size: .78rem;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  #pagina-login-admin .login-admin-institucion {
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 10px;
+    overflow: visible;
+    background: transparent;
+  }
+  #pagina-login-admin .login-admin-header-image {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+}
+
+
+/* ── Pie siempre al final (administrativo.css) ── */
+
+/* El pie queda al final aunque alguna extensión inserte nodos después de él. */
+body > footer.itt-footer,
+body > footer.footer-blue-itt {
+  order: 100;
+}
+
+/* Algunas extensiones del navegador reservan espacio bajo el pie mediante
+   padding/margen en body; sin ese espacio el pie vuelve al final del viewport. */
+body { padding-bottom: 0 !important; margin-bottom: 0 !important; }
+
+
+/* ── Pie azul de convocatorias (convocatorias.css) ── */
+
+/* Pie de página azul institucional (siempre al final del viewport) */
+.footer-blue-itt {
+    background-color: var(--itt-blue-primary);
+    color: #ffffff;
+    text-align: center;
+    padding: 20px 15px;
+    margin-top: auto;
+    flex-shrink: 0;
+    font-size: 0.85rem;
+}
+
+.footer-blue-itt p {
+    margin: 2px 0;
+    color: #ffffff !important;
+}
+
+
+/* ── Encabezado y barra de las paginas de convocatorias (convocatorias.css) ── */
+
+#pagina-listado-convocatorias .itt-header,
+#pagina-convocatorias-admin .itt-header,
+#pagina-historial-convocatorias .itt-header {
+    max-width: 1140px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 15px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+#pagina-listado-convocatorias .itt-header-top,
+#pagina-convocatorias-admin .itt-header-top,
+#pagina-historial-convocatorias .itt-header-top {
+    justify-content: center;
+    padding: 10px 0;
+    border: 0;
+}
+
+#pagina-listado-convocatorias .itt-header-top img.logo-header,
+#pagina-convocatorias-admin .itt-header-top img.logo-header,
+#pagina-historial-convocatorias .itt-header-top img.logo-header {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: contain;
+}
+
+#pagina-listado-convocatorias .itt-navbar.itt-nav,
+#pagina-convocatorias-admin .itt-navbar.itt-nav,
+#pagina-historial-convocatorias .itt-navbar.itt-nav {
+    min-height: 50px;
+    padding: 0 15px;
+    border-radius: 4px;
+    background: var(--itt-blue-primary);
+    color: #ffffff;
+    gap: 12px;
+}
+
+#pagina-listado-convocatorias .itt-navbar .itt-nav__boton,
+#pagina-listado-convocatorias .itt-navbar .itt-nav__salir,
+#pagina-convocatorias-admin .itt-navbar .itt-nav__boton,
+#pagina-convocatorias-admin .itt-navbar .itt-nav__salir,
+#pagina-historial-convocatorias .itt-navbar .itt-nav__boton,
+#pagina-historial-convocatorias .itt-navbar .itt-nav__salir {
+    color: #ffffff;
+}
+
+#pagina-listado-convocatorias .itt-navbar .itt-nav__boton--activo,
+#pagina-listado-convocatorias .itt-navbar .itt-nav__boton--activo:hover,
+#pagina-convocatorias-admin .itt-navbar .itt-nav__boton--activo,
+#pagina-convocatorias-admin .itt-navbar .itt-nav__boton--activo:hover,
+#pagina-historial-convocatorias .itt-navbar .itt-nav__boton--activo,
+#pagina-historial-convocatorias .itt-navbar .itt-nav__boton--activo:hover {
+    color: var(--itt-blue-primary);
+}
+
+@media (max-width: 700px) {
+    #pagina-listado-convocatorias .itt-navbar.itt-nav,
+    #pagina-convocatorias-admin .itt-navbar.itt-nav,
+    #pagina-historial-convocatorias .itt-navbar.itt-nav {
+        flex-wrap: wrap;
+        padding: 8px 12px;
+    }
+}
+
+
+/* ── Barra de navegacion generada por itt-security.js (antes en compartido/css/itt-security.css) ── */
+
+/* Barra de navegación compartida */
+.itt-nav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 16px;
+  background: var(--itt-azul, #1b396a);
+  color: #ffffff;
+  font-size: .88rem;
+}
+.itt-nav[hidden] { display: none; }
+.itt-nav__grupo { position: relative; }
+.itt-nav__boton,
+.itt-nav__salir {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, .65);
+  border-radius: 4px;
+  padding: 6px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+.itt-nav__boton:hover,
+.itt-nav__salir:hover { background: rgba(255, 255, 255, .16); color: #ffffff; }
+
+/* Entradas de la barra unidas como un grupo de botones */
+.itt-nav__vistas { display: inline-flex; align-items: stretch; }
+.itt-nav__vistas .itt-nav__boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  border-radius: 0;
+  text-decoration: none;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.itt-nav__vistas .itt-nav__boton:hover { text-decoration: none; }
+/* Botones de navegación se integran como pestañas. */
+.itt-nav__vistas .itt-nav__boton { border-color: transparent; }
+.itt-nav__vistas .itt-nav__grupo + .itt-nav__grupo .itt-nav__boton { margin-left: -1px; }
+.itt-nav__vistas .itt-nav__grupo:first-child .itt-nav__boton { border-radius: 4px 0 0 4px; }
+.itt-nav__vistas .itt-nav__grupo:last-child .itt-nav__boton { border-radius: 0 4px 4px 0; }
+.itt-nav__vistas .itt-nav__grupo:only-child .itt-nav__boton { border-radius: 4px; }
+/* Botón de la sección actual: fondo blanco y texto azul */
+.itt-nav__boton--activo,
+.itt-nav__boton--activo:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--itt-azul, #1b396a);
+  font-weight: 600;
+}
+.itt-nav__usuario { margin-left: auto; }
+.itt-nav__cuenta { margin-left: auto; }
+.itt-nav__cuenta-boton { border-color: transparent; }
+.itt-nav__cuenta-boton:hover { background: rgba(255, 255, 255, .16); }
+.itt-nav__menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 1000;
+  min-width: 220px;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  background: #ffffff;
+  border: 1px solid #cbd2d9;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+}
+.itt-nav__menu[hidden] { display: none; }
+.itt-nav__menu a { display: flex; align-items: center; gap: 8px; padding: 9px 16px; color: #1f2933; text-decoration: none; }
+.itt-nav__menu a:hover,
+.itt-nav__menu a:focus { background: #eef2f7; }
+.itt-nav__menu a[aria-current="page"] { font-weight: 700; border-left: 3px solid var(--itt-azul, #1b396a); }
+.itt-nav__cuenta-menu { left: auto; right: 0; }
+.itt-nav__menu-accion {
+  display: block;
+  width: 100%;
+  padding: 9px 16px;
+  border: 0;
+  background: transparent;
+  color: #1f2933;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.itt-nav__menu-accion:hover,
+.itt-nav__menu-accion:focus { background: #eef2f7; }
+
+.itt-nav__boton:focus-visible,
+.itt-nav__salir:focus-visible,
+.itt-nav__menu a:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .itt-nav { flex-wrap: wrap; }
+  .itt-nav__usuario { margin-left: 0; flex-basis: 100%; order: 3; }
+  .itt-nav__cuenta { margin-left: 0; }
+}

@@ -277,22 +277,6 @@
             border: 1px solid var(--itt-blue-primary);
         }
 
-        /* Pie de página azul institucional (siempre al final del viewport) */
-        .footer-blue-itt {
-            background-color: var(--itt-blue-primary);
-            color: #ffffff;
-            text-align: center;
-            padding: 20px 15px;
-            margin-top: auto;
-            flex-shrink: 0;
-            font-size: 0.85rem;
-        }
-
-        .footer-blue-itt p {
-            margin: 2px 0;
-            color: #ffffff !important;
-        }
-
         /* Navegación de convocatorias alineada a la derecha */
         .mode-switch-group {
             margin-left: auto;
@@ -317,7 +301,6 @@
                 white-space: normal;
             }
         }
-
 
 /* Encabezado uniforme de convocatorias */
 .convocatorias-page-header {
@@ -372,76 +355,6 @@
     }
 }
 
-#pagina-listado-convocatorias .itt-header,
-#pagina-convocatorias-admin .itt-header,
-#pagina-historial-convocatorias .itt-header {
-    max-width: 1140px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 0 15px;
-    background: transparent;
-    border: 0;
-    box-shadow: none;
-}
-
-#pagina-listado-convocatorias .itt-header-top,
-#pagina-convocatorias-admin .itt-header-top,
-#pagina-historial-convocatorias .itt-header-top {
-    justify-content: center;
-    padding: 10px 0;
-    border: 0;
-}
-
-#pagina-listado-convocatorias .itt-header-top img.logo-header,
-#pagina-convocatorias-admin .itt-header-top img.logo-header,
-#pagina-historial-convocatorias .itt-header-top img.logo-header {
-    width: 100%;
-    height: auto;
-    max-height: none;
-    object-fit: contain;
-}
-
-#pagina-listado-convocatorias .itt-navbar.itt-nav,
-#pagina-convocatorias-admin .itt-navbar.itt-nav,
-#pagina-historial-convocatorias .itt-navbar.itt-nav {
-    min-height: 50px;
-    padding: 0 15px;
-    border-radius: 4px;
-    background: var(--itt-blue-primary);
-    color: #ffffff;
-    gap: 12px;
-}
-
-#pagina-listado-convocatorias .itt-navbar .itt-nav__boton,
-#pagina-listado-convocatorias .itt-navbar .itt-nav__salir,
-#pagina-convocatorias-admin .itt-navbar .itt-nav__boton,
-#pagina-convocatorias-admin .itt-navbar .itt-nav__salir,
-#pagina-historial-convocatorias .itt-navbar .itt-nav__boton,
-#pagina-historial-convocatorias .itt-navbar .itt-nav__salir {
-    color: #ffffff;
-}
-
-#pagina-listado-convocatorias .itt-navbar .itt-nav__boton--activo,
-#pagina-listado-convocatorias .itt-navbar .itt-nav__boton--activo:hover,
-#pagina-convocatorias-admin .itt-navbar .itt-nav__boton--activo,
-#pagina-convocatorias-admin .itt-navbar .itt-nav__boton--activo:hover,
-#pagina-historial-convocatorias .itt-navbar .itt-nav__boton--activo,
-#pagina-historial-convocatorias .itt-navbar .itt-nav__boton--activo:hover {
-    color: var(--itt-blue-primary);
-}
-
-@media (max-width: 700px) {
-    #pagina-listado-convocatorias .itt-navbar.itt-nav,
-    #pagina-convocatorias-admin .itt-navbar.itt-nav,
-    #pagina-historial-convocatorias .itt-navbar.itt-nav {
-        flex-wrap: wrap;
-        padding: 8px 12px;
-    }
-}
-
-
-    
-
 /* Estilos anteriormente declarados en atributos style */
 .top-banner-box .institutional-header-image {
     max-height: 75px;
@@ -458,7 +371,6 @@
 .admin-dialog::backdrop{background:rgba(0,0,0,.45)}
 .admin-dialog .dialog-content{padding:20px}
 .dato-consulta{background:#f8fafc;border:1px solid #dce3ea;border-radius:4px;padding:10px;min-height:42px;overflow-wrap:anywhere}
-
 
 /* Estado de recepción de solicitudes (valor calculado por el backend). */
 .convocatoria-estado {
