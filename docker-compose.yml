@@ -108,7 +108,13 @@ services:
       SAR_OTP_LOG_CODE: ${SAR_OTP_LOG_CODE:-false}
 
     ports:
-      - "${APP_PORT:-8080}:8080"
+      # Solo en el propio equipo (127.0.0.1): desde la red local el backend no
+      # es accesible directamente; todo el trafico externo pasa por Nginx.
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+
+    volumes:
+      # Logs fuera del contenedor: sobreviven a "up --build" y a recrearlo.
+      - ./logs/backend:/app/logs
 
     depends_on:
       oracle-db:
