@@ -27,16 +27,91 @@
     return aISO(formato) ? formato : '';
   }
 
-  function aplicarMascara(input) {
-    input.addEventListener('input', () => {
-      const digitos = input.value.replace(/\D/g, '').slice(0, 8);
-      if (digitos.length > 4) {
-        input.value = `${digitos.slice(0, 2)}/${digitos.slice(2, 4)}/${digitos.slice(4)}`;
-      } else if (digitos.length > 2) {
-        input.value = `${digitos.slice(0, 2)}/${digitos.slice(2)}`;
-      } else {
-        input.value = digitos;
+  function formatearDigitos(digitos) {
+    if (digitos.length > 4) {
+      return `${digitos.slice(0, 2)}/${digitos.slice(2, 4)}/${digitos.slice(4)}`;
+    }
+    if (digitos.length > 2) {
+      return `${digitos.slice(0, 2)}/${digitos.slice(2)}`;
+    }
+    return digitos;
+  }
+
+  // Posicion del texto con formato que queda justo despues de n digitos.
+  function posicionTrasDigitos(texto, n) {
+    if (n <= 0) return 0;
+    let vistos = 0;
+    for (let i = 0; i < texto.length; i += 1) {
+      if (/\d/.test(texto[i])) {
+        vistos += 1;
+        if (vistos === n) return i + 1;
       }
+    }
+    return texto.length;
+  }
+
+  function colocarCursor(input, posicion) {
+    if (input.ownerDocument.activeElement !== input) return;
+    try {
+      input.setSelectionRange(posicion, posicion);
+    } catch (error) {
+      // Algunos tipos de campo no admiten seleccion; se ignora.
+    }
+  }
+
+  /**
+   * Mascara dd/mm/aaaa que permite corregir solo una parte de la fecha:
+   * - Conserva la posicion del cursor al reformatear, en lugar de mandarlo al final.
+   * - Con la fecha completa, escribir un digito sobrescribe el que esta a la
+   *   derecha del cursor (saltando las diagonales), asi se cambia el dia o el
+   *   mes sin borrar todo el campo.
+   * - Seleccionar el dia o el mes y escribir encima tambien funciona.
+   */
+  function aplicarMascara(input) {
+    input.addEventListener('beforeinput', (evento) => {
+      if (evento.inputType !== 'insertText' || !evento.data) return;
+      if (!/^\d+$/.test(evento.data)) {
+        evento.preventDefault();
+        return;
+      }
+
+      const inicio = input.selectionStart;
+      const fin = input.selectionEnd;
+      if (inicio === null || inicio !== fin) return;
+
+      let valor = input.value;
+      if (valor.replace(/\D/g, '').length < 8) return;
+
+      // Fecha completa: sobrescribe los digitos siguientes en vez de insertar.
+      evento.preventDefault();
+      let indice = inicio;
+      for (const digito of evento.data) {
+        while (indice < valor.length && valor[indice] === '/') indice += 1;
+        if (indice >= valor.length) break;
+        valor = valor.slice(0, indice) + digito + valor.slice(indice + 1);
+        indice += 1;
+      }
+      if (valor[indice] === '/') indice += 1;
+      if (valor === input.value && indice === inicio) return;
+
+      input.value = valor;
+      colocarCursor(input, indice);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    input.addEventListener('input', (evento) => {
+      const valor = input.value;
+      const cursor = input.selectionStart === null ? valor.length : input.selectionStart;
+      const digitosAntes = valor.slice(0, cursor).replace(/\D/g, '').length;
+      const digitos = valor.replace(/\D/g, '').slice(0, 8);
+      const formateado = formatearDigitos(digitos);
+      if (formateado === valor) return;
+
+      input.value = formateado;
+      let posicion = posicionTrasDigitos(formateado, Math.min(digitosAntes, digitos.length));
+      const insertando = typeof evento.inputType === 'string' && evento.inputType.startsWith('insert');
+      if (insertando && formateado[posicion] === '/') posicion += 1;
+      colocarCursor(input, posicion);
     });
   }
 
@@ -104,7 +179,7 @@
     contenedor.appendChild(selector);
   }
 
-  global.FechaConvocatoria = Object.freeze({ aISO, desdeISO });
+  global.FechaConvocatoria = Object.freeze({ aISO, desdeISO, formatearDigitos });
 
   document.querySelectorAll('[data-fecha-ddmmaaaa]').forEach((input) => {
     aplicarMascara(input);

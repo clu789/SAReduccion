@@ -517,6 +517,36 @@ const txt = (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null);
   calendarioInicio.dispatchEvent(new w.Event('change', { bubbles: true }));
   ok(doc.getElementById('fechaInicio').value === '10/08/2027',
     'el calendario escribe la fecha elegida en formato DD/MM/AAAA');
+
+  // Edición manual de una parte de la fecha sin borrar el campo completo.
+  const campoFecha = doc.getElementById('fechaInicio');
+  const teclear = (inputType, data) => {
+    const antes = new w.InputEvent('beforeinput', { inputType, data, bubbles: true, cancelable: true });
+    return campoFecha.dispatchEvent(antes);
+  };
+  campoFecha.focus();
+  campoFecha.value = '15/08/2027';
+  campoFecha.setSelectionRange(1, 1);
+  const insercionNormal = teclear('insertText', '7');
+  ok(!insercionNormal && campoFecha.value === '17/08/2027',
+    'con la fecha completa, escribir un dígito sobrescribe el día sin borrar el campo');
+  ok(campoFecha.selectionStart === 3, 'tras corregir el día el cursor salta la diagonal hacia el mes');
+  teclear('insertText', '0');
+  teclear('insertText', '9');
+  ok(campoFecha.value === '17/09/2027', 'se puede corregir solo el mes escribiendo encima');
+  ok(teclear('insertText', '/') === false && campoFecha.value === '17/09/2027',
+    'la máscara ignora caracteres que no son dígitos');
+
+  campoFecha.value = '1/09/2027';
+  campoFecha.setSelectionRange(1, 1);
+  campoFecha.dispatchEvent(new w.InputEvent('input', { inputType: 'deleteContentBackward', bubbles: true }));
+  ok(campoFecha.selectionStart === 1, 'al borrar un dígito en medio el cursor se queda en su lugar');
+  campoFecha.value = `${campoFecha.value.slice(0, 1)}2${campoFecha.value.slice(1)}`;
+  campoFecha.setSelectionRange(2, 2);
+  campoFecha.dispatchEvent(new w.InputEvent('input', { inputType: 'insertText', data: '2', bubbles: true }));
+  ok(campoFecha.value === '12/09/2027' && campoFecha.selectionStart === 3,
+    'borrar y volver a escribir un dígito recompone la fecha completa');
+  campoFecha.blur();
   doc.getElementById('periodo').value = '1';
   doc.getElementById('anio').value = '2027';
   doc.getElementById('fechaInicio').value = '10/08/2027';
@@ -536,7 +566,10 @@ const txt = (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null);
   doc.getElementById('fechaFin').value = '15/08/2027';
   doc.getElementById('montoInterno').value = '500.123';
   doc.getElementById('formConvocatoria').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
-  ok(txt(doc.getElementById('alertaValidacion')).includes('máximo dos decimales'), 'rechaza montos con mas de 2 decimales');
+  ok(txt(doc.getElementById('alertaValidacion')).includes('2 decimales'), 'rechaza montos con mas de 2 decimales');
+  ok(!doc.getElementById('btnGuardarConvocatoria').disabled
+    && txt(doc.getElementById('btnGuardarConvocatoria')) === 'Guardar convocatoria',
+  'el botón Guardar sigue disponible después de un error de validación');
 
   doc.getElementById('montoInterno').value = '500.50';
   doc.getElementById('formConvocatoria').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
@@ -544,6 +577,10 @@ const txt = (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null);
   const postConv = reqs.find((r) => r.metodo === 'POST' && r.url === '/api/admin/convocatorias');
   ok(postConv && postConv.cuerpo.montoTrabajador === 500.5 && postConv.headers['X-CSRF-TOKEN'] === 'tok-adm-1', 'alta de convocatoria envia POST con CSRF');
   ok(postConv.cuerpo.fechaInicio === '2027-08-10' && postConv.cuerpo.fechaFin === '2027-08-15', 'alta convierte DD/MM/AAAA a ISO para el backend');
+  await espera(() => !doc.getElementById('btnGuardarConvocatoria').disabled);
+  ok(txt(doc.getElementById('btnGuardarConvocatoria')) === 'Guardar convocatoria'
+    && !!doc.querySelector('#btnGuardarConvocatoria i.fa-floppy-disk'),
+  'tras guardar, el botón vuelve a "Guardar convocatoria" y queda habilitado');
 
   console.log('\n[4] Historial de convocatorias y aislamiento de roles');
   const histData = [

@@ -198,10 +198,16 @@
     return advertencia;
   }
 
-// >>> MÉTODO DE REFERENCIA QUE QUEDA ENCIMA (NO BORRAR, SOLO UBICAR) <<<
-  // function restablecerBotonGuardar(btnGuardar, deshabilitado) {
-  //   ...
-  // }
+  // Devuelve el boton a su estado normal despues de un intento de guardado.
+  // Queda deshabilitado solo si la sesion ya no es valida (401/403).
+  function restablecerBotonGuardar(btnGuardar, deshabilitado) {
+    if (!btnGuardar) return;
+    btnGuardar.disabled = deshabilitado;
+    const icono = document.createElement('i');
+    icono.className = 'fa-solid fa-floppy-disk';
+    icono.setAttribute('aria-hidden', 'true');
+    btnGuardar.replaceChildren(icono, document.createTextNode(' Guardar convocatoria'));
+  }
 
   // Bloquea signos negativos/notación científica y limita a máximo 4 enteros y 2 decimales (9999.99).
   function limpiarMontoInput(texto) {
