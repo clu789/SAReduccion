@@ -16,6 +16,10 @@
 -- 05-crear-paquetes-permisos.sql, nunca con DML directo.
 -- La deduccion conserva al administrador que la autorizo (SA01); el que cancela
 -- o aplica (SA02) queda unicamente en Historial_Deducciones, nunca en la fila.
+-- Estudiantes y administradores llevan correo (columna agregada en 02).
+-- Los montos oficiales de la convocatoria abierta se corrigen con
+-- PKG_ADMINISTRADOR.actualizar_monto_oficial para poblar
+-- Historial_Montos_Convocatoria (3 cambios; montos finales 500 y 650).
 SET SERVEROUTPUT ON SIZE UNLIMITED
 SET SQLBLANKLINES ON
 SET DEFINE OFF
@@ -73,11 +77,11 @@ WHERE NOT EXISTS (SELECT 1 FROM Estudiantes WHERE numero_control = '21281188');
 INSERT INTO Estudiantes(numero_control,nombre,primer_apellido,segundo_apellido,carrera,semestre,correo)
 SELECT '21281189','Mariana Isabel','Cervantes','Silva','Ingenieria Ambiental',5,'212811890@toluca.tecnm.mx' FROM dual
 WHERE NOT EXISTS (SELECT 1 FROM Estudiantes WHERE numero_control = '21281189');
-INSERT INTO Administradores(id_administrador,nombre,primer_apellido,segundo_apellido)
-SELECT 'SA01','Juan','Ramirez','Ortega' FROM dual
+INSERT INTO Administradores(id_administrador,nombre,primer_apellido,segundo_apellido,correo)
+SELECT 'SA01','Juan','Ramirez','Ortega','juan.ramirez.demo@toluca.tecnm.mx' FROM dual
 WHERE NOT EXISTS (SELECT 1 FROM Administradores WHERE id_administrador = 'SA01');
-INSERT INTO Administradores(id_administrador,nombre,primer_apellido,segundo_apellido)
-SELECT 'SA02','Mario Alberto','Salgado','Perez' FROM dual
+INSERT INTO Administradores(id_administrador,nombre,primer_apellido,segundo_apellido,correo)
+SELECT 'SA02','Mario Alberto','Salgado','Perez','mario.salgado.demo@toluca.tecnm.mx' FROM dual
 WHERE NOT EXISTS (SELECT 1 FROM Administradores WHERE id_administrador = 'SA02');
 
 -- La MISMA ficha+CURP aparece en dos periodos del mismo anio (permitido).
@@ -124,10 +128,13 @@ VALUES(900002,TRUNC(SYSDATE)-7,TRUNC(SYSDATE)+14,
  TRUNC(SYSDATE)+30,TRUNC(SYSDATE)+45,2,2026);
 -- Las referencias a convocatorias se resuelven por periodo/anio; no dependen de las secuencias.
 -- Los montos SOLO se configuran para la convocatoria abierta; la cerrada es inmutable.
+-- Se crean con un monto inicial y despues se corrigen con
+-- PKG_ADMINISTRADOR.actualizar_monto_oficial (ver bloque siguiente), que es el
+-- unico camino que llena Historial_Montos_Convocatoria. Montos finales: 500 y 650.
 INSERT INTO Convocatorias_TipoSolicitudes(id_convocatoria,id_tipo_solicitud,monto_deduccion)
-SELECT id_convocatoria,1,500 FROM Convocatorias WHERE id_periodo=2 AND anio=2026;
+SELECT id_convocatoria,1,450 FROM Convocatorias WHERE id_periodo=2 AND anio=2026;
 INSERT INTO Convocatorias_TipoSolicitudes(id_convocatoria,id_tipo_solicitud,monto_deduccion)
-SELECT id_convocatoria,2,650 FROM Convocatorias WHERE id_periodo=2 AND anio=2026;
+SELECT id_convocatoria,2,600 FROM Convocatorias WHERE id_periodo=2 AND anio=2026;
 INSERT INTO Monto_Inscripciones(id_monto_inscripcion,monto_pago)
 VALUES(seq_monto_inscripciones.NEXTVAL,1750);
 INSERT INTO Monto_Inscripciones(id_monto_inscripcion,monto_pago)
@@ -136,6 +143,23 @@ INSERT INTO Monto_Reinscripciones(id_monto_reinscripcion,monto_pago)
 VALUES(seq_monto_reinscripciones.NEXTVAL,1450);
 INSERT INTO Monto_Reinscripciones(id_monto_reinscripcion,monto_pago)
 VALUES(seq_monto_reinscripciones.NEXTVAL,1600);
+
+PROMPT === Historial de montos oficiales (mediante PKG_ADMINISTRADOR) ===
+-- Tres cambios confirmados antes de crear solicitudes, para que las
+-- deducciones usen los montos finales:
+--   Hijo de trabajador:   450 -> 500 (SA01)
+--   Hijo de homologado:   600 -> 700 (SA01) y 700 -> 650 (SA02)
+-- Guardar el mismo monto no genera historial; se comprueba al final.
+DECLARE
+ v_conv NUMBER;
+BEGIN
+ SELECT id_convocatoria INTO v_conv FROM Convocatorias WHERE id_periodo=2 AND anio=2026;
+ PKG_ADMINISTRADOR.actualizar_monto_oficial('SA01',v_conv,1,500);
+ PKG_ADMINISTRADOR.actualizar_monto_oficial('SA01',v_conv,2,700);
+ PKG_ADMINISTRADOR.actualizar_monto_oficial('SA02',v_conv,2,650);
+ PKG_ADMINISTRADOR.actualizar_monto_oficial('SA02',v_conv,1,500);
+END;
+/
 
 PROMPT === Preguntas y opciones con IDs generados por secuencia ===
 -- Doce preguntas por formulario. Las cuatro primeras conservan el orden
@@ -494,7 +518,25 @@ BEGIN
   SELECT h.id_deduccion_autorizada FROM Historial_Deducciones h
    WHERE h.id_estatus=5 GROUP BY h.id_deduccion_autorizada HAVING COUNT(*)>1);
  IF n<>0 THEN RAISE_APPLICATION_ERROR(-20935,'Deduccion aplicada mas de una vez'); END IF;
- DBMS_OUTPUT.PUT_LINE('OK | 9 estudiantes, 9 registros aspirantes, 17 solicitudes, 8 deducciones, estados, autorizantes e historiales');
+ SELECT COUNT(*) INTO n FROM Administradores WHERE correo IS NULL;
+ IF n<>0 THEN RAISE_APPLICATION_ERROR(-20936,'Administrador sin correo'); END IF;
+ SELECT COUNT(*) INTO n FROM Estudiantes WHERE correo IS NULL;
+ IF n<>0 THEN RAISE_APPLICATION_ERROR(-20937,'Estudiante sin correo institucional'); END IF;
+ -- El ultimo cambio (SA02, tipo 1, 500 -> 500) no debe registrarse.
+ SELECT COUNT(*) INTO n FROM Historial_Montos_Convocatoria;
+ IF n<>3 THEN RAISE_APPLICATION_ERROR(-20938,'Se esperaban 3 cambios en el historial de montos'); END IF;
+ SELECT COUNT(*) INTO n FROM Convocatorias_TipoSolicitudes
+  WHERE (id_tipo_solicitud=1 AND monto_deduccion=500) OR (id_tipo_solicitud=2 AND monto_deduccion=650);
+ IF n<>2 THEN RAISE_APPLICATION_ERROR(-20939,'Montos oficiales finales distintos de 500 y 650'); END IF;
+ SELECT COUNT(*) INTO n FROM Historial_Montos_Convocatoria h
+  JOIN Convocatorias_TipoSolicitudes c
+    ON c.id_convocatoria=h.id_convocatoria AND c.id_tipo_solicitud=h.id_tipo_solicitud
+  WHERE h.id_historial_monto=(SELECT MAX(h2.id_historial_monto) FROM Historial_Montos_Convocatoria h2
+                               WHERE h2.id_convocatoria=h.id_convocatoria
+                                 AND h2.id_tipo_solicitud=h.id_tipo_solicitud)
+    AND h.monto_nuevo<>c.monto_deduccion;
+ IF n<>0 THEN RAISE_APPLICATION_ERROR(-20940,'El historial de montos no coincide con el monto vigente'); END IF;
+ DBMS_OUTPUT.PUT_LINE('OK | 9 estudiantes, 9 registros aspirantes, 2 administradores con correo, 17 solicitudes, 8 deducciones, 3 cambios de montos, estados, autorizantes e historiales');
 END;
 /
 COMMIT;
@@ -509,7 +551,8 @@ UNION ALL SELECT 'OPCIONES',COUNT(*) FROM Opciones
 UNION ALL SELECT 'SOLICITUDES',COUNT(*) FROM Solicitudes
 UNION ALL SELECT 'DEDUCCIONES',COUNT(*) FROM Deducciones_autorizadas
 UNION ALL SELECT 'HIST_SOLICITUDES',COUNT(*) FROM Historial_Solicitudes
-UNION ALL SELECT 'HIST_DEDUCCIONES',COUNT(*) FROM Historial_Deducciones;
+UNION ALL SELECT 'HIST_DEDUCCIONES',COUNT(*) FROM Historial_Deducciones
+UNION ALL SELECT 'HIST_MONTOS_CONV',COUNT(*) FROM Historial_Montos_Convocatoria;
 PROMPT === Estados de solicitudes ===
 SELECT e.nombre,COUNT(*) total FROM Solicitudes s
  JOIN Estatus_Solicitudes e ON e.id_estatus_solicitud=s.id_estatus_solicitud
