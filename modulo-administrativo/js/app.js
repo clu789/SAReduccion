@@ -961,8 +961,12 @@ const PanelAdmin = {
 
   renderDetalle(solicitud) {
     this._solicitudActual = solicitud;
-    document.getElementById('comentario-correccion').value = '';
     const campo = document.getElementById('comentario-correccion');
+    campo.value = '';
+    // El contador solo se actualiza al escribir: sin esto conservaria el
+    // largo del comentario de la solicitud anterior.
+    const contador = document.getElementById('comentario-contador');
+    if (contador) contador.textContent = '0 / 500';
     campo.required = false;
     campo.setCustomValidity('');
     campo.removeAttribute('aria-invalid');

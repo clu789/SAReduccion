@@ -595,6 +595,8 @@ const txt = (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null);
     servidor: (m, u) => {
       if (u === '/api/admin/convocatorias') return { status: 200, body: { convocatorias: convs } };
       if (u === '/api/admin/convocatorias/900002/historial') return { status: 200, body: histData };
+      // La pagina pide en paralelo el historial de montos (Equipo 4).
+      if (u === '/api/admin/convocatorias/900002/historial-montos') return { status: 200, body: [] };
       return null;
     },
   });
