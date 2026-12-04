@@ -67,8 +67,8 @@
 
   /* Colores de estatus (aplicado, autorizado, rechazado, pendiente). */
   --estatus-azul:     #2E6DA4;
-  --estatus-verde:    #2E7D32;
-  --estatus-rojo:     #B73C39;
+  --estatus-verde:    #43A047;
+  --estatus-rojo:     #D9534F;
   --estatus-amarillo: #F5C518;
 }
 
