@@ -722,8 +722,8 @@ const PanelAdmin = {
   valorOrden(solicitud, columna) {
     switch (columna) {
       case 'idSolicitud':        return Number(solicitud.idSolicitud);
+      case 'identificador':      return this.datosIdentificador(solicitud).orden.toUpperCase();
       case 'solicitante':        return (solicitud.nombreSolicitante || solicitud.solicitante || '').toUpperCase();
-      case 'tipoSolicitante':    return (solicitud.tipoSolicitante || '').toUpperCase();
       case 'tipoSolicitud':      return (solicitud.tipoSolicitud || '').toUpperCase();
       case 'estatus':            return (solicitud.estatus || '').toUpperCase();
       case 'fechaActualizacion': {
@@ -732,6 +732,27 @@ const PanelAdmin = {
       }
       default: return null;
     }
+  },
+
+  datosIdentificador(solicitud) {
+    const numControl = String(solicitud.numControl ?? '').trim();
+    if (numControl) {
+      return { valor: numControl, orden: numControl };
+    }
+
+    const ficha = String(solicitud.ficha ?? '').trim();
+    if (ficha) {
+      const periodo = solicitud.periodo == null ? '' : String(solicitud.periodo).padStart(2, '0');
+      const anio = solicitud.anio == null ? '' : String(solicitud.anio).slice(-2);
+      const partes = [ficha, periodo, anio].filter(Boolean);
+      return {
+        valor: partes.join('/'),
+        orden: partes.join(' '),
+      };
+    }
+
+    const solicitante = String(solicitud.solicitante ?? '').trim();
+    return { valor: solicitante || '—', orden: solicitante };
   },
 
   /* ── Renderiza la tabla de solicitudes ── */
@@ -754,11 +775,12 @@ const PanelAdmin = {
       const celdaClass = ESTATUS_CELDA[s.estatus] || '';
       const actualizado = Html.escapar(this.formatearFecha(s.fechaActualizacion ?? s.fecha_actualizacion));
       const idEsc = Number.isSafeInteger(id) ? id : Html.escapar(s.idSolicitud);
+      const identificador = this.datosIdentificador(s);
 
       return `<tr>
         <td>${idEsc}</td>
+        <td>${Html.escapar(identificador.valor)}</td>
         <td>${Html.escapar(s.nombreSolicitante || s.solicitante || '—')}</td>
-        <td>${Html.escapar(s.tipoSolicitante   || '—')}</td>
         <td>${Html.escapar(s.tipoSolicitud      || '—')}</td>
         <td>${actualizado}</td>
         <td class="celda-estatus ${celdaClass}">${Html.escapar(s.estatus)}</td>
@@ -1001,10 +1023,11 @@ const PanelAdmin = {
     Alerta.limpiar('alerta-decision');
 
     // Datos generales
+    const identificador = this.datosIdentificador(solicitud);
     const campos = {
       'det-folio':      solicitud.idSolicitud,
       'det-nombre':     solicitud.nombreSolicitante || solicitud.solicitante,
-      'det-tipo':       solicitud.tipoSolicitante,
+      'det-identificador': identificador.valor,
       'det-tipo-solicitud': solicitud.tipoSolicitud,
       'det-convocatoria': solicitud.idConvocatoria,
       'det-fecha-actualizacion': this.formatearFecha(solicitud.fechaActualizacion),

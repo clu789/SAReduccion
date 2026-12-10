@@ -4,6 +4,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -73,6 +74,27 @@ public class SolicitanteService {
         } catch (DataAccessException exception) {
             throw traducirError(identidad, "convocatorias", exception, "No se pudieron consultar las convocatorias");
         }
+    }
+
+    /** Devuelve solo la convocatoria abierta que vence primero, con todos sus tipos disponibles. */
+    public List<ConvocatoriaDisponible> convocatoriasParaMenu(IdentidadSolicitante identidad) {
+        List<ConvocatoriaDisponible> disponibles = convocatorias(identidad);
+        if (disponibles.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        Comparator<ConvocatoriaDisponible> prioridad = Comparator
+                .comparing(ConvocatoriaDisponible::getFechaFin)
+                .thenComparing(ConvocatoriaDisponible::getFechaInicio, Comparator.reverseOrder())
+                .thenComparing(ConvocatoriaDisponible::getIdConvocatoria);
+        Long idSeleccionado = Collections.min(disponibles, prioridad).getIdConvocatoria();
+        List<ConvocatoriaDisponible> resultado = new ArrayList<ConvocatoriaDisponible>();
+        for (ConvocatoriaDisponible convocatoria : disponibles) {
+            if (idSeleccionado.equals(convocatoria.getIdConvocatoria())) {
+                resultado.add(convocatoria);
+            }
+        }
+        return resultado;
     }
 
     /** Mapea cada {@code idSolicitudExistente} de las convocatorias disponibles a su estatus actual. */

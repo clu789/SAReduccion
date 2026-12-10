@@ -218,6 +218,45 @@ class ConvocatoriaGestionServiceTest {
         assertTrue(error.getMessage().contains("periodo academico valido"));
     }
 
+        @Test
+        void registraAdministradorEnmascaradoEnAltasCambiosYBajas() {
+                Logger logger = (Logger) org.slf4j.LoggerFactory.getLogger(ConvocatoriaGestionService.class);
+                ListAppender<ILoggingEvent> appender = new ListAppender<ILoggingEvent>();
+                appender.start();
+                logger.addAppender(appender);
+
+                LocalDate inicio = LocalDate.of(2027, 8, 1);
+                LocalDate fin = LocalDate.of(2027, 8, 30);
+                LocalDate autorizacion = LocalDate.of(2027, 9, 30);
+                LocalDate aplicacion = LocalDate.of(2027, 10, 30);
+                BigDecimal montoTrabajador = new BigDecimal("500");
+                BigDecimal montoHomologado = new BigDecimal("600");
+                when(repository.crearConvocatoria("SA01", 1, 2027, inicio, fin, autorizacion, aplicacion,
+                                montoTrabajador, montoHomologado)).thenReturn(900003L);
+                when(repository.actualizarConvocatoria("SA01", 900003L, inicio, fin, autorizacion, aplicacion,
+                                montoTrabajador, montoHomologado))
+                                .thenReturn(Collections.<String, Object>singletonMap("huboCambios", Boolean.TRUE));
+                try {
+                        service.crearConvocatoria("SA01", 1, 2027, inicio, fin, autorizacion, aplicacion,
+                                        montoTrabajador, montoHomologado);
+                        service.actualizarConvocatoria("SA01", 900003L, inicio, fin, autorizacion, aplicacion,
+                                        montoTrabajador, montoHomologado);
+                        service.eliminarConvocatoria("SA01", 900003L);
+
+                        assertEquals(3, appender.list.size());
+                        assertTrue(appender.list.get(0).getFormattedMessage().contains("CONVOCATORIA_CREADA"));
+                        assertTrue(appender.list.get(1).getFormattedMessage().contains("CONVOCATORIA_ACTUALIZADA"));
+                        assertTrue(appender.list.get(2).getFormattedMessage().contains("CONVOCATORIA_ELIMINADA"));
+                        for (ILoggingEvent evento : appender.list) {
+                                assertTrue(evento.getFormattedMessage().contains("admin=**01"));
+                                assertFalse(evento.getFormattedMessage().contains("SA01"));
+                        }
+                } finally {
+                        logger.detachAppender(appender);
+                        appender.stop();
+                }
+        }
+
     @Test
     void registraUnaAdvertenciaPorErrorOracleTraducidoYPropagaElTecnicoSinLogLocal() {
         Logger logger = (Logger) org.slf4j.LoggerFactory.getLogger(ConvocatoriaGestionService.class);

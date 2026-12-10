@@ -201,6 +201,18 @@ const visible = (n) => n && !n.classList.contains('hidden');
   t = await crear({ convocatorias: [] }); ({ doc } = t);
   await espera(() => txt(doc.getElementById('alerta-formulario')).includes('No hay una convocatoria'));
   ok(!visible(doc.getElementById('form-solicitud')), 'sin convocatoria abierta: sin formulario');
+  const variasConvocatorias = CONV_FILAS().concat(Object.assign({}, CONV_FILAS()[0], {
+    idConvocatoria: 900003,
+    fechaFin: '2026-11-30',
+  }));
+  t = await crear({ convocatorias: variasConvocatorias }); ({ doc } = t);
+  await espera(() => txt(doc.getElementById('alerta-formulario')).includes('Hay varias convocatorias abiertas'));
+  ok(!visible(doc.getElementById('form-solicitud'))
+    && doc.querySelector('#alerta-formulario a[href]'),
+  'acceso directo sin ID no asigna la primera convocatoria cuando hay varias');
+  t = await crear({ query: '?convocatoria=999999&tipo=1' }); ({ doc } = t);
+  await espera(() => txt(doc.getElementById('alerta-formulario')).includes('ya no está disponible'));
+  ok(!visible(doc.getElementById('form-solicitud')), 'ID de convocatoria inválido no cae en otra convocatoria');
   t = await crear({ query: '?convocatoria=900002&tipo=2' }); ({ doc } = t);
   await espera(() => doc.querySelectorAll('.pregunta').length === 2);
   ok(doc.getElementById('tipo-2').checked && doc.getElementById('p5') !== null, 'query params ?convocatoria=&tipo= preseleccionan el formulario');

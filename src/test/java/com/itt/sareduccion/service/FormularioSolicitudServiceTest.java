@@ -8,13 +8,22 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Collections;
 
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.UncategorizedSQLException;
 
+import com.itt.sareduccion.auth.AuthRole;
+import com.itt.sareduccion.auth.AuthenticatedPrincipal;
 import com.itt.sareduccion.controller.FormularioSolicitudController;
+import com.itt.sareduccion.model.ConvocatoriaFormulario;
+import com.itt.sareduccion.model.EnvioSolicitudRequest;
+import com.itt.sareduccion.model.FormularioDetalle;
+import com.itt.sareduccion.model.SolicitudConRespuestas;
 import com.itt.sareduccion.repository.FormularioSolicitudRepository;
 
 import com.itt.sareduccion.security.CorrelationIdFilter;
@@ -25,6 +34,53 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 
 class FormularioSolicitudServiceTest {
+
+    @Test
+    void registraUsuarioEnmascaradoEnEnvioYReenvioYConservaCorrelacion() {
+        Logger logger = (Logger) org.slf4j.LoggerFactory.getLogger(FormularioSolicitudService.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<ILoggingEvent>();
+        appender.start();
+        logger.addAppender(appender);
+        String correlationId = "form-log-test";
+        MDC.put(CorrelationIdFilter.MDC_KEY, correlationId);
+        AuthenticatedPrincipal principal = new AuthenticatedPrincipal("ALU_21281181", "21281181",
+                AuthRole.STUDENT);
+        FormularioSolicitudRepository repository = mock(FormularioSolicitudRepository.class);
+        LocalDate hoy = LocalDate.now();
+        ConvocatoriaFormulario convocatoria = new ConvocatoriaFormulario(900002L, 2, 2026,
+                hoy.minusDays(1), hoy.plusDays(10), null, null);
+        convocatoria.agregarTipo(new ConvocatoriaFormulario.Tipo(1, "Hijo de trabajador", 1L));
+        when(repository.convocatoriasAbiertas(principal)).thenReturn(Collections.singletonList(convocatoria));
+        when(repository.obtenerFormulario(900002L, 1))
+                .thenReturn(new FormularioDetalle(1L, "Formulario", null, null, 1));
+        when(repository.crearSolicitud(principal, 900002L, 1, 1L, "[]")).thenReturn(101L);
+        when(repository.misRespuestas(principal, 101L)).thenReturn(new SolicitudConRespuestas(101L, 900002L, 1,
+                1L, 3, LocalDateTime.now(), LocalDateTime.now(), null));
+        try {
+            FormularioSolicitudService service = new FormularioSolicitudService(repository);
+            EnvioSolicitudRequest request = new EnvioSolicitudRequest();
+            request.setIdConvocatoria(900002L);
+            request.setIdTipoSolicitud(1);
+
+            assertEquals(101L, service.enviar(principal, request));
+            service.prepararReenvio(principal, 101L);
+            service.reenviar(principal, 101L, request);
+
+            assertEquals(3, appender.list.size());
+            assertTrue(appender.list.get(0).getFormattedMessage().contains("SOLICITUD_ENVIADA"));
+            assertTrue(appender.list.get(1).getFormattedMessage().contains("REENVIO_PREPARADO"));
+            assertTrue(appender.list.get(2).getFormattedMessage().contains("REENVIO_CONFIRMADO"));
+            for (ILoggingEvent evento : appender.list) {
+                assertTrue(evento.getFormattedMessage().contains("usuario=******81"));
+                assertFalse(evento.getFormattedMessage().contains("21281181"));
+                assertEquals(correlationId, evento.getMDCPropertyMap().get(CorrelationIdFilter.MDC_KEY));
+            }
+        } finally {
+            MDC.remove(CorrelationIdFilter.MDC_KEY);
+            logger.detachAppender(appender);
+            appender.stop();
+        }
+    }
 
     @Test
     void unRechazoOracleTraducidoSeRegistraUnaVezAunqueElControllerLoResponda() {

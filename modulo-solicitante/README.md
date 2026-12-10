@@ -150,7 +150,7 @@ Para aspirantes `tipo` es `ASPIRANTE`, `identificador` es la ficha, `carrera` es
 
 ### `GET /api/solicitante/convocatorias`
 
-Convocatorias cuyo periodo de recepción incluye hoy. Para aspirantes solo las de su periodo y año.
+Devuelve la convocatoria abierta cuyo periodo de recepción termina primero, con todos sus tipos de solicitud; para aspirantes solo considera convocatorias de su periodo y año. Si no hay convocatorias abiertas, devuelve una lista vacía.
 
 ```json
 [{

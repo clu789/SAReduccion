@@ -146,6 +146,9 @@ class SolicitudAdminControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].idSolicitud").value(10))
                 .andExpect(jsonPath("$[0].solicitante").value("21281181"))
+                .andExpect(jsonPath("$[0].numControl").value("21281181"))
+                .andExpect(jsonPath("$[0].periodo").value(2))
+                .andExpect(jsonPath("$[0].anio").value(2026))
                 .andExpect(jsonPath("$[0].tipoSolicitante").value("ESTUDIANTE"))
                 .andExpect(jsonPath("$[0].estatus").value("PENDIENTE"));
         verify(servicio).listar(ADMIN_ID, 1, 900002L, "sofia");
@@ -168,6 +171,9 @@ class SolicitudAdminControllerTest {
         mvc.perform(get("/api/solicitudes/10").session(admin()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.idSolicitud").value(10))
+                .andExpect(jsonPath("$.ficha").value("123456"))
+                .andExpect(jsonPath("$.periodo").value(2))
+                .andExpect(jsonPath("$.anio").value(2026))
                 .andExpect(jsonPath("$.tipoSolicitante").value("ASPIRANTE"))
                 .andExpect(jsonPath("$.respuestas[0].pregunta").value("Nombre del trabajador"))
                 .andExpect(jsonPath("$.respuestas[0].respuesta").value("Juan Ruiz"))

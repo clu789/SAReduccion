@@ -156,7 +156,7 @@ const txt = (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null);
   const solicitudesBase = [
     {
       idSolicitud: 101, solicitante: '21281181', nombreSolicitante: '<img src=x onerror="window.xssTab=1">Sofia Lopez',
-      tipoSolicitante: 'ESTUDIANTE', tipoSolicitud: 'Hijo de trabajador', idConvocatoria: 900002,
+      numControl: '21281181', tipoSolicitante: 'ESTUDIANTE', tipoSolicitud: 'Hijo de trabajador', idConvocatoria: 900002,
       fechaActualizacion: '2026-11-15T10:00:00', estatus: 'PENDIENTE',
       respuestas: [
         { idPregunta: 4, pregunta: 'Observaciones', obligatoria: 'N', tipoPregunta: 'ABIERTA', orden: 4, respuesta: null },
@@ -168,6 +168,7 @@ const txt = (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null);
     },
     {
       idSolicitud: 102, solicitante: 'F2026A002', nombreSolicitante: 'Emilio Rojas',
+      ficha: 'F2026B008', periodo: 2, anio: 2026,
       tipoSolicitante: 'ASPIRANTE', tipoSolicitud: 'Hijo de homologado', idConvocatoria: 900002,
       fechaActualizacion: '2026-11-16T10:00:00', estatus: 'AUTORIZADO',
       respuestas: [],
@@ -176,7 +177,7 @@ const txt = (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null);
     },
     {
       idSolicitud: 103, solicitante: '21281185', nombreSolicitante: 'Fernanda Castillo',
-      tipoSolicitante: 'ESTUDIANTE', tipoSolicitud: 'Hijo de trabajador', idConvocatoria: 900002,
+      numControl: '21281185', tipoSolicitante: 'ESTUDIANTE', tipoSolicitud: 'Hijo de trabajador', idConvocatoria: 900002,
       fechaActualizacion: '2026-11-17T10:00:00', estatus: 'CANCELADO',
       respuestas: [],
       historial: [{ estatus: 'CANCELADO', estatusNombre: 'Cancelado', fecha: '2026-11-17T10:00:00', administrador: 'SA02' }],
@@ -246,6 +247,18 @@ const txt = (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null);
   await espera(() => doc.querySelectorAll('#tabla-solicitudes tbody tr').length === 3);
   ok(conteo('todos').classList.contains('activo'), 'boton "Total" quita el filtro de estatus');
 
+  const columnas = [...doc.querySelectorAll('#tabla-solicitudes thead th')].map((th) => th.dataset.col || 'acciones');
+  ok(columnas.join(',') === 'idSolicitud,identificador,solicitante,tipoSolicitud,fechaActualizacion,estatus,acciones'
+    && !doc.querySelector('#tabla-solicitudes th[data-col="tipoSolicitante"]'),
+  'identificador va despues del folio y se elimina la columna Tipo solicitante');
+  const encabezadoIdentificador = doc.querySelector('#tabla-solicitudes th[data-col="identificador"]');
+  encabezadoIdentificador.click();
+  ok(txt(doc.querySelector('#tabla-solicitudes tbody tr td:nth-child(2)')) === '21281181',
+    'orden ascendente del identificador usa el número de control');
+  encabezadoIdentificador.click();
+  ok(txt(doc.querySelector('#tabla-solicitudes tbody tr td:nth-child(2)'))
+    === 'F2026B008/02/26', 'orden descendente del identificador usa ficha, periodo y año sin etiquetas');
+
   doc.querySelector('#tabla-solicitudes th[data-col="idSolicitud"]').click();
   doc.querySelector('#tabla-solicitudes th[data-col="idSolicitud"]').click();
   ok(txt(doc.querySelector('#tabla-solicitudes tbody tr td')) === '103', 'ordenamiento descendente por folio funciona');
@@ -282,6 +295,9 @@ const txt = (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null);
   const escrituras = () => reqs.filter(r => r.metodo === 'PUT' || r.metodo === 'POST');
 
   await abrirDetalle(101);
+  ok(txt(doc.getElementById('det-identificador-etiqueta')) === 'Identificador'
+    && txt(doc.getElementById('det-identificador')) === '21281181'
+    && !doc.getElementById('det-tipo'), 'detalle de estudiante muestra únicamente su número de control');
   ok(doc.querySelectorAll('#editor-decision-correo textarea').length === 1
     && !doc.getElementById('agregar-comentario') && !doc.getElementById('form-notificacion')
     && doc.getElementById('confirmar-decision-correo')
@@ -407,6 +423,8 @@ const txt = (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null);
   primerCaso.estatus = 'PENDIENTE';
 
   await abrirDetalle(102);
+  ok(txt(doc.getElementById('det-identificador')) === 'F2026B008/02/26',
+  'detalle de aspirante muestra ficha, periodo y año sin etiquetas ni datos ausentes');
   ok(doc.getElementById('comentario-correccion').value === ''
     && txt(doc.getElementById('comentario-contador')) === '0 / 500'
     && doc.getElementById('vista-previa-correo').hidden,

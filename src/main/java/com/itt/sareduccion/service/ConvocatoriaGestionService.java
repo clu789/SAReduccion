@@ -14,6 +14,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
 import com.itt.sareduccion.repository.ConvocatoriaGestionRepository;
+import com.itt.sareduccion.security.logging.SensitiveDataMasker;
 
 @Service
 public class ConvocatoriaGestionService {
@@ -195,7 +196,8 @@ public class ConvocatoriaGestionService {
                     fechaLimiteAplicacion,
                     montoTrabajador,
                     montoHomologado);
-            LOG.info("CONVOCATORIA_CREADA idConvocatoria={} periodo={} anio={}", idCreada, periodo, anio);
+                LOG.info("CONVOCATORIA_CREADA idConvocatoria={} periodo={} anio={} admin={}", idCreada, periodo, anio,
+                    SensitiveDataMasker.identifier(idAdministrador));
             return idCreada;
 
         } catch (DataAccessException exception) {
@@ -248,8 +250,8 @@ public class ConvocatoriaGestionService {
                     fechaLimiteAplicacion,
                     montoTrabajador,
                     montoHomologado);
-            LOG.info("CONVOCATORIA_ACTUALIZADA idConvocatoria={} huboCambios={}",
-                    idConvocatoria, resultado.get("huboCambios"));
+                LOG.info("CONVOCATORIA_ACTUALIZADA idConvocatoria={} huboCambios={} admin={}",
+                    idConvocatoria, resultado.get("huboCambios"), SensitiveDataMasker.identifier(idAdministrador));
             return resultado;
         } catch (DataAccessException exception) {
             throw traducirErrorOracle(exception, "actualizar_convocatoria");
@@ -285,7 +287,8 @@ public class ConvocatoriaGestionService {
 
         try {
             repository.eliminarConvocatoria(idAdministrador, idConvocatoria);
-            LOG.info("CONVOCATORIA_ELIMINADA idConvocatoria={}", idConvocatoria);
+                LOG.info("CONVOCATORIA_ELIMINADA idConvocatoria={} admin={}", idConvocatoria,
+                    SensitiveDataMasker.identifier(idAdministrador));
         } catch (DataAccessException exception) {
             throw traducirErrorOracle(exception, "eliminar_convocatoria");
         }

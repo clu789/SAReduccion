@@ -81,6 +81,30 @@ class SolicitanteServiceTest {
         assertEquals(Integer.valueOf(2026), aspirante.getAnio());
     }
 
+        @Test
+        void menuMuestraLaConvocatoriaQueVencePrimeroYConservaSusTipos() {
+        LocalDate hoy = LocalDate.now();
+        ConvocatoriaDisponible venceDespues = new ConvocatoriaDisponible(900003L, 1, "Agosto-Diciembre", 2026,
+            hoy.minusDays(2), hoy.plusDays(10), 1, "Tipo 1", null, 1L, "Formulario 1",
+            new BigDecimal("500"), null);
+        ConvocatoriaDisponible vencePrimeroTipo1 = new ConvocatoriaDisponible(900002L, 2, "Enero-Junio", 2026,
+            hoy.minusDays(1), hoy.plusDays(2), 1, "Tipo 1", null, 1L, "Formulario 1",
+            new BigDecimal("500"), null);
+        ConvocatoriaDisponible vencePrimeroTipo2 = new ConvocatoriaDisponible(900002L, 2, "Enero-Junio", 2026,
+            hoy.minusDays(1), hoy.plusDays(2), 2, "Tipo 2", null, 2L, "Formulario 2",
+            new BigDecimal("650"), null);
+        when(repository.convocatorias(ESTUDIANTE)).thenReturn(
+            Arrays.asList(venceDespues, vencePrimeroTipo1, vencePrimeroTipo2));
+
+        List<ConvocatoriaDisponible> menu = service.convocatoriasParaMenu(ESTUDIANTE);
+
+        assertEquals(2, menu.size());
+        assertTrue(menu.stream().allMatch(convocatoria -> Long.valueOf(900002L)
+            .equals(convocatoria.getIdConvocatoria())));
+        when(repository.convocatorias(ESTUDIANTE)).thenReturn(Collections.<ConvocatoriaDisponible>emptyList());
+        assertTrue(service.convocatoriasParaMenu(ESTUDIANTE).isEmpty());
+        }
+
     @Test
     void seguimientoAgrupaHistorialDeduccionYAcciones() {
         when(repository.solicitudes(ESTUDIANTE)).thenReturn(Arrays.asList(

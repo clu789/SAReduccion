@@ -62,7 +62,7 @@ public class SolicitanteController {
         if (identidad == null) {
             return noAutorizado();
         }
-        List<ConvocatoriaDisponible> convocatorias = solicitanteService.convocatorias(identidad);
+        List<ConvocatoriaDisponible> convocatorias = solicitanteService.convocatoriasParaMenu(identidad);
         Map<Long, Integer> estatusPorSolicitud = solicitanteService.estatusPorSolicitud(identidad, convocatorias);
         List<Map<String, Object>> respuesta = new ArrayList<Map<String, Object>>();
         for (ConvocatoriaDisponible convocatoria : convocatorias) {

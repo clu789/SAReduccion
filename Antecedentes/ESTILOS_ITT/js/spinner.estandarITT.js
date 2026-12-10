@@ -1,1 +1,0 @@
-$("#pageLoader").css("display","block"); 

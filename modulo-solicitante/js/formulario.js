@@ -279,6 +279,14 @@
     const encontrada = convParam
       ? lista.find((c) => String(c.idConvocatoria) === String(convParam))
       : null;
+    if (convParam && !encontrada) {
+      alertar('advertencia', 'La convocatoria seleccionada ya no está disponible. Vuelva al panel y elija una convocatoria abierta.', [enlacePanel()]);
+      return;
+    }
+    if (!convParam && lista.length > 1) {
+      alertar('advertencia', 'Hay varias convocatorias abiertas. Vuelva al panel y seleccione la que desea solicitar.', [enlacePanel()]);
+      return;
+    }
     estado.convocatoria = encontrada || lista[0];
     if (estado.convocatoria.idSolicitud !== null && estado.convocatoria.idSolicitud !== undefined) {
       mostrarSolicitudExistente(estado.convocatoria);

@@ -98,6 +98,8 @@ public class SolicitudAdminController {
         respuesta.put("nombreSolicitante", solicitud.getNombreCompleto());
         respuesta.put("numControl", solicitud.getNumControl());
         respuesta.put("ficha", solicitud.getFicha());
+        respuesta.put("periodo", solicitud.getPeriodo());
+        respuesta.put("anio", solicitud.getAnio());
         respuesta.put("idConvocatoria", solicitud.getIdConvocatoria());
         respuesta.put("idTipoSolicitud", solicitud.getIdTipoSolicitud());
         respuesta.put("tipoSolicitud", tipoSolicitud(solicitud));
@@ -318,6 +320,8 @@ public class SolicitudAdminController {
         private final String nombreSolicitante;
         private final String numControl;
         private final String ficha;
+        private final Integer periodo;
+        private final Integer anio;
         private final Long idConvocatoria;
         private final Integer idTipoSolicitud;
         private final String tipoSolicitud;
@@ -332,6 +336,8 @@ public class SolicitudAdminController {
             this.nombreSolicitante = solicitud.getNombreCompleto();
             this.numControl = solicitud.getNumControl();
             this.ficha = solicitud.getFicha();
+            this.periodo = solicitud.getPeriodo();
+            this.anio = solicitud.getAnio();
             this.idConvocatoria = solicitud.getIdConvocatoria();
             this.idTipoSolicitud = solicitud.getIdTipoSolicitud();
             this.tipoSolicitud = solicitud.getTipoSolicitudNombre() != null
@@ -366,6 +372,14 @@ public class SolicitudAdminController {
 
         public String getFicha() {
             return ficha;
+        }
+
+        public Integer getPeriodo() {
+            return periodo;
+        }
+
+        public Integer getAnio() {
+            return anio;
         }
 
         public Long getIdConvocatoria() {

@@ -74,8 +74,8 @@ class RutasUnificadasControllerTest {
                 LocalDate.now().plusDays(20), LocalDate.now().plusDays(30), 2, "Hijo de homologado", null,
                 2L, "Formulario 2", new BigDecimal("650"), null);
 
-        when(solicitanteService.convocatorias(any(IdentidadSolicitante.class)))
-                .thenReturn(Arrays.asList(pendiente, abierta));
+        when(solicitanteService.convocatoriasParaMenu(any(IdentidadSolicitante.class)))
+                .thenReturn(Collections.singletonList(pendiente));
         Map<Long, Integer> estatus = Collections.singletonMap(42L, 3);
         when(solicitanteService.estatusPorSolicitud(any(IdentidadSolicitante.class), anyList())).thenReturn(estatus);
 
@@ -89,8 +89,7 @@ class RutasUnificadasControllerTest {
                 .andExpect(jsonPath("$[0].idSolicitudExistente").value(42))
                 .andExpect(jsonPath("$[0].idEstatusSolicitud").value(3))
                 .andExpect(jsonPath("$[0].puedeIniciar").value(false))
-                .andExpect(jsonPath("$[1].idEstatusSolicitud").doesNotExist())
-                .andExpect(jsonPath("$[1].puedeIniciar").value(true));
+                .andExpect(jsonPath("$.length()").value(1));
     }
 
     @Test

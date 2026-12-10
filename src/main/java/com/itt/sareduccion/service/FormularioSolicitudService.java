@@ -15,6 +15,7 @@ import com.itt.sareduccion.model.FormularioDetalle;
 import com.itt.sareduccion.model.ReenvioPreparado;
 import com.itt.sareduccion.model.SolicitudConRespuestas;
 import com.itt.sareduccion.repository.FormularioSolicitudRepository;
+import com.itt.sareduccion.security.logging.SensitiveDataMasker;
 
 /**
  * Reglas del formulario de solicitud (Equipo 5): formulario del tipo permitido
@@ -83,8 +84,9 @@ public class FormularioSolicitudService {
         try {
             long id = repository.crearSolicitud(principal, convocatoria.getIdConvocatoria().longValue(),
                     tipo.getIdTipoSolicitud().intValue(), tipo.getIdFormulario().longValue(), json);
-            LOG.info("SOLICITUD_ENVIADA idSolicitud={} idConvocatoria={} rol={}", id,
-                    convocatoria.getIdConvocatoria(), principal.getRole());
+                LOG.info("SOLICITUD_ENVIADA idSolicitud={} idConvocatoria={} rol={} usuario={}", id,
+                    convocatoria.getIdConvocatoria(), principal.getRole(),
+                    SensitiveDataMasker.identifier(principal.getIdentity()));
             return id;
         } catch (DataAccessException exception) {
             throw traducir(exception, "crear_solicitud");
@@ -102,7 +104,8 @@ public class FormularioSolicitudService {
         }
         FormularioDetalle formulario = cargarFormulario(convocatoria.getIdConvocatoria().longValue(),
                 actual.getIdTipoSolicitud().intValue(), "preparar_reenvio");
-        LOG.info("REENVIO_PREPARADO idSolicitud={} rol={}", idSolicitud, principal.getRole());
+        LOG.info("REENVIO_PREPARADO idSolicitud={} rol={} usuario={}", idSolicitud, principal.getRole(),
+            SensitiveDataMasker.identifier(principal.getIdentity()));
         return new ReenvioPreparado(actual, convocatoria, formulario);
     }
 
@@ -129,7 +132,8 @@ public class FormularioSolicitudService {
         try {
             repository.reenviarSolicitud(principal, idSolicitud, tipo.getIdTipoSolicitud().intValue(),
                     tipo.getIdFormulario().longValue(), json);
-            LOG.info("REENVIO_CONFIRMADO idSolicitud={} rol={}", idSolicitud, principal.getRole());
+                LOG.info("REENVIO_CONFIRMADO idSolicitud={} rol={} usuario={}", idSolicitud, principal.getRole(),
+                    SensitiveDataMasker.identifier(principal.getIdentity()));
         } catch (DataAccessException exception) {
             throw traducir(exception, "reenviar_solicitud");
         }
