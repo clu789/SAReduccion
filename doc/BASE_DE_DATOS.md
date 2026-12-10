@@ -76,9 +76,9 @@ El script comprueba que exista `Administradores.correo` antes de listar. Las ins
 
 ### 3.0 Diagrama entidad-relación
 
-![Diagrama entidad-relación del esquema SA_REDUCCION](DataBase.png)
+![Diagrama entidad-relación del esquema SA_REDUCCION](db.png)
 
-**Nota:** el diagrama debe regenerarse si todavía representa la estructura anterior, especialmente por `Historial_Convocatorias`, las cuatro fechas y el estado `RETIRADO`.
+**Nota:** el diagrama debe regenerarse cuando cambie el esquema y mantenerse alineado con `docker/init-db/02-crear-estructura.sql`, incluyendo `Historial_Convocatorias`, las cuatro fechas de convocatoria y el estado `RETIRADO`.
 
 ### 3.1 Catálogos y estados
 
@@ -179,7 +179,7 @@ Padrón de administradores identificado por `id_administrador`.
 
 #### Tabla: `Convocatorias`
 
-Convocatorias con cuatro fechas operativas: inicio y fin de recepción de solicitudes, límite de autorización y límite de aplicación. Las fechas deben estar ordenadas; el inicio puede ubicarse en el semestre académico inmediato anterior, mientras que el límite de aplicación debe caer dentro del periodo seleccionado. Sus intervalos operativos no pueden superponerse.
+Convocatorias con cuatro fechas operativas: inicio y fin de recepción de solicitudes, límite de autorización y límite de aplicación. Las fechas deben estar ordenadas; el inicio puede ubicarse en el semestre académico inmediato anterior, mientras que el límite de aplicación debe caer dentro del periodo seleccionado. Sus intervalos operativos no pueden superponerse. La descarga del PDF de una solicitud autorizada solo se habilita entre el límite de autorización y el límite de aplicación.
 
 | Atributo | Tipo | Indicaciones |
 | --- | --- | --- |
@@ -400,7 +400,7 @@ Bitácora de intentos de acceso y eventos de sesión creada en [`docker/init-db/
 | Comentarios administrativos. | Opcional al autorizar, reautorizar y cancelar la deducción; obligatorio solo al rechazar (`-20874`). |
 | Cancelación y reautorización. | El administrador puede cancelar una deducción autorizada y reautorizarla cuando el plazo y el estado lo permitan. |
 | Aplicación definitiva. | `APLICADO` es terminal; se recalculan los montos oficiales en el momento de aplicar y se registran los valores en el historial. |
-| Ventana de aplicación y descarga. | `abrir_solicitudes` devuelve la bandera `aplicacion_abierta` (`S`/`N`), calculada con `SYSDATE` entre `fecha_inicio_solicitudes` y `fecha_limite_aplicacion`. El backend solo ofrece «Descargar PDF» para solicitudes en estado `AUTORIZADO` con esa bandera en `S`; `aplicar_propia` repite la validación del plazo y rechaza con `-20865`. |
+| Ventana de aplicación y descarga. | `abrir_solicitudes` devuelve la bandera `aplicacion_abierta` (`S`/`N`), calculada con `SYSDATE` entre `fecha_limite_autorizacion` y `fecha_limite_aplicacion`. El backend solo ofrece «Descargar PDF» para solicitudes en estado `AUTORIZADO` con esa bandera en `S`; `aplicar_propia` repite la validación de ambos límites y rechaza con `-20865`. |
 | Fechas de convocatoria. | Cuatro fechas ordenadas; el inicio no puede ser anterior al semestre académico inmediato anterior y el límite de aplicación debe caer en el semestre seleccionado. Los intervalos operativos no pueden superponerse y se conserva el historial de cambios. |
 | Formulario completo. | Se validan preguntas obligatorias, tipo de pregunta y la especificación exigida por determinadas opciones. |
 | Identidad de aspirante. | La clave `(ficha, periodo, anio)` distingue registros de distintos periodos; el acceso debe asociarse al periodo de la convocatoria. |
@@ -464,7 +464,7 @@ El script `02` inserta los periodos, los seis estados de solicitudes, los tres e
 3. El solicitante selecciona la convocatoria, el tipo y el formulario; envía las respuestas completas y se registra una solicitud `PENDIENTE`.
 4. El administrador revisa las respuestas y puede rechazar o autorizar la solicitud. Si la autoriza, se registra la deducción correspondiente.
 5. El solicitante puede retirar una solicitud pendiente o reenviar una rechazada, retirada o cancelada, siempre dentro del plazo permitido.
-6. El administrador puede cancelar, reautorizar o aplicar la deducción según los estados y plazos. El solicitante también puede descargar el PDF de una solicitud `AUTORIZADO`, lo que aplica la deducción; esta acción solo está disponible entre `fecha_inicio_solicitudes` y `fecha_limite_aplicacion`. Al aplicarla, Oracle recalcula los importes y deja el estado definitivo `APLICADO`.
+6. El administrador puede cancelar, reautorizar o aplicar la deducción según los estados y plazos. El solicitante también puede descargar el PDF de una solicitud `AUTORIZADO`, lo que aplica la deducción; esta acción solo está disponible entre `fecha_limite_autorizacion` y `fecha_limite_aplicacion`. Al aplicarla, Oracle recalcula los importes y deja el estado definitivo `APLICADO`.
 7. Las decisiones y movimientos quedan reflejados en los historiales. El solicitante consulta sus resultados desde su panel.
 
 ## 7. Paquetes PL/SQL
@@ -482,11 +482,11 @@ Los paquetes utilizan `AUTHID DEFINER`, de modo que `SAR_BACKEND` puede operar m
 
 ### 7.1 `PKG_ESTUDIANTE`
 
-Incluye `mis_datos`, `mis_solicitudes`, `mi_historial`, `mis_deducciones`, `convocatorias_disponibles`, `crear_solicitud`, `retirar_solicitud`, `reenviar_solicitud` y `aplicar_deduccion_propia`. Las operaciones de escritura comprueban el origen, el estado, el formulario y el plazo correspondiente. `mis_solicitudes` conserva las seis primeras columnas del contrato original y expone además `recepcion_abierta` y `aplicacion_abierta`; esta última solo vale `S` entre `fecha_inicio_solicitudes` y `fecha_limite_aplicacion`, por lo que el panel únicamente muestra «Descargar PDF» cuando la solicitud está `AUTORIZADO` y esa bandera está activa.
+Incluye `mis_datos`, `mis_solicitudes`, `mi_historial`, `mis_deducciones`, `convocatorias_disponibles`, `crear_solicitud`, `retirar_solicitud`, `reenviar_solicitud` y `aplicar_deduccion_propia`. Las operaciones de escritura comprueban el origen, el estado, el formulario y el plazo correspondiente. `mis_solicitudes` conserva las seis primeras columnas del contrato original y expone además `recepcion_abierta` y `aplicacion_abierta`; esta última solo vale `S` entre `fecha_limite_autorizacion` y `fecha_limite_aplicacion`, por lo que el panel únicamente muestra «Descargar PDF» cuando la solicitud está `AUTORIZADO` y esa bandera está activa.
 
 ### 7.2 `PKG_ASPIRANTE`
 
-Incluye `validar_aspirante`, `mis_solicitudes`, `mis_deducciones`, `mis_datos`, `mi_historial`, `convocatorias_disponibles`, `crear_solicitud`, `retirar_solicitud`, `reenviar_solicitud` y `aplicar_deduccion_propia`. Para identificar una solicitud del aspirante se utilizan conjuntamente ficha, periodo y año, no solamente la ficha. Al igual que en `PKG_ESTUDIANTE`, `mis_solicitudes` incluye la bandera `aplicacion_abierta` para habilitar la descarga del PDF solo dentro del plazo de aplicación.
+Incluye `validar_aspirante`, `mis_solicitudes`, `mis_deducciones`, `mis_datos`, `mi_historial`, `convocatorias_disponibles`, `crear_solicitud`, `retirar_solicitud`, `reenviar_solicitud` y `aplicar_deduccion_propia`. Para identificar una solicitud del aspirante se utilizan conjuntamente ficha, periodo y año, no solamente la ficha. Al igual que en `PKG_ESTUDIANTE`, `mis_solicitudes` incluye la bandera `aplicacion_abierta`, activa solo entre `fecha_limite_autorizacion` y `fecha_limite_aplicacion`, para habilitar la descarga del PDF dentro de ese plazo.
 
 ### 7.3 `PKG_ADMINISTRADOR`
 

@@ -207,7 +207,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_SOLICITUDES_CORE AS
  -- Los CHECK chk_historial_administrador y chk_hd_administrador exigen un
  -- administrador en los movimientos de estatus 5: se atribuye al que autorizo.
  PROCEDURE aplicar_propia(p_solicitud NUMBER,p_control VARCHAR2,p_ficha VARCHAR2,p_periodo NUMBER,p_anio NUMBER) IS
-  s Solicitudes%ROWTYPE;d Deducciones_autorizadas%ROWTYPE;v_lim DATE;
+  s Solicitudes%ROWTYPE;d Deducciones_autorizadas%ROWTYPE;v_ini DATE;v_lim DATE;
  BEGIN
   SAVEPOINT sp_aplicar_propia;
   SELECT * INTO s FROM Solicitudes WHERE id_solicitud=p_solicitud FOR UPDATE;
@@ -223,8 +223,11 @@ CREATE OR REPLACE PACKAGE BODY PKG_SOLICITUDES_CORE AS
   IF d.estatus_deduccion<>2 OR s.id_estatus_solicitud<>2 THEN
    RAISE_APPLICATION_ERROR(-20864,'Solo se aplica una deduccion autorizada');
   END IF;
-  SELECT fecha_limite_aplicacion INTO v_lim FROM Convocatorias WHERE id_convocatoria=s.id_convocatoria;
-  IF TRUNC(SYSDATE)>TRUNC(v_lim) THEN RAISE_APPLICATION_ERROR(-20865,'Plazo de aplicacion cerrado'); END IF;
+  SELECT fecha_limite_autorizacion,fecha_limite_aplicacion INTO v_ini,v_lim
+   FROM Convocatorias WHERE id_convocatoria=s.id_convocatoria;
+  IF TRUNC(SYSDATE)<TRUNC(v_ini) OR TRUNC(SYSDATE)>TRUNC(v_lim) THEN
+   RAISE_APPLICATION_ERROR(-20865,'Plazo de aplicacion cerrado');
+  END IF;
   UPDATE Deducciones_autorizadas SET estatus_deduccion=5
    WHERE id_deduccion_autorizada=d.id_deduccion_autorizada;
   UPDATE Solicitudes SET id_estatus_solicitud=5 WHERE id_solicitud=p_solicitud;
@@ -244,11 +247,11 @@ CREATE OR REPLACE PACKAGE BODY PKG_SOLICITUDES_CORE AS
     c.fecha_inicio_solicitudes,c.fecha_fin_solicitudes,
     CASE WHEN TRUNC(SYSDATE) BETWEEN TRUNC(c.fecha_inicio_solicitudes) AND TRUNC(c.fecha_fin_solicitudes)
          THEN 'S' ELSE 'N' END AS recepcion_abierta,
-    -- La deduccion autorizada solo puede aplicarse (descarga de PDF) dentro de
-    -- la ventana operativa: entre el inicio de solicitudes y
+    -- La deduccion autorizada solo puede aplicarse (descarga de PDF) dentro del
+    -- plazo de aplicacion: entre fecha_limite_autorizacion y
     -- fecha_limite_aplicacion, con la fecha del servidor Oracle. aplicar_propia
-    -- vuelve a validar el limite superior antes de cambiar el estado.
-    CASE WHEN TRUNC(SYSDATE) BETWEEN TRUNC(c.fecha_inicio_solicitudes) AND TRUNC(c.fecha_limite_aplicacion)
+    -- vuelve a validar ambos limites antes de cambiar el estado.
+    CASE WHEN TRUNC(SYSDATE) BETWEEN TRUNC(c.fecha_limite_autorizacion) AND TRUNC(c.fecha_limite_aplicacion)
          THEN 'S' ELSE 'N' END AS aplicacion_abierta
    FROM Solicitudes s
     JOIN Estatus_Solicitudes es ON es.id_estatus_solicitud=s.id_estatus_solicitud

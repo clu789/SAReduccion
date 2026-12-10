@@ -223,7 +223,7 @@ public class SolicitanteService {
         SolicitudPropia solicitud = propia(identidad, idSolicitud, "aplicarPdf");
         if (!puedeDescargarPdf(solicitud)) {
             throw rechazo(identidad, "aplicarPdf", Long.valueOf(idSolicitud), "ESTATUS_NO_PERMITE_PDF",
-                    "Solo se puede descargar el PDF de solicitudes autorizadas dentro del plazo de aplicacion");
+                    "Solo se puede descargar el PDF de solicitudes autorizadas entre el limite de autorizacion y el limite de aplicacion");
         }
         try {
             solicitanteRepository.aplicarDeduccion(identidad, idSolicitud);
@@ -353,7 +353,8 @@ public class SolicitanteService {
             case 20864:
                 return new ReglaNegocioException("Solo se puede descargar el PDF de solicitudes autorizadas");
             case 20865:
-                return new ReglaNegocioException("El plazo de aplicacion de la deduccion ya termino");
+                return new ReglaNegocioException(
+                        "La deduccion solo se puede aplicar entre el limite de autorizacion y el limite de aplicacion");
             default:
                 break;
         }
