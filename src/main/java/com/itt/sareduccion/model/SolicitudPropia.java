@@ -21,11 +21,13 @@ public final class SolicitudPropia {
     private final LocalDate fechaInicioRecepcion;
     private final LocalDate fechaFinRecepcion;
     private final boolean recepcionAbierta;
+    private final boolean aplicacionAbierta;
 
     public SolicitudPropia(Long idSolicitud, Long idConvocatoria, Integer idTipoSolicitud, Integer idEstatus,
             LocalDateTime fechaSolicitud, LocalDateTime fechaActualizacion, String estatusNombre,
             String tipoNombre, Long idFormulario, Integer periodo, String periodoDescripcion, Integer anio,
-            LocalDate fechaInicioRecepcion, LocalDate fechaFinRecepcion, boolean recepcionAbierta) {
+            LocalDate fechaInicioRecepcion, LocalDate fechaFinRecepcion, boolean recepcionAbierta,
+            boolean aplicacionAbierta) {
         this.idSolicitud = idSolicitud;
         this.idConvocatoria = idConvocatoria;
         this.idTipoSolicitud = idTipoSolicitud;
@@ -41,6 +43,7 @@ public final class SolicitudPropia {
         this.fechaInicioRecepcion = fechaInicioRecepcion;
         this.fechaFinRecepcion = fechaFinRecepcion;
         this.recepcionAbierta = recepcionAbierta;
+        this.aplicacionAbierta = aplicacionAbierta;
     }
 
     public Long getIdSolicitud() {
@@ -101,5 +104,9 @@ public final class SolicitudPropia {
 
     public boolean isRecepcionAbierta() {
         return recepcionAbierta;
+    }
+
+    public boolean isAplicacionAbierta() {
+        return aplicacionAbierta;
     }
 }

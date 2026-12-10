@@ -223,7 +223,7 @@ public class SolicitanteService {
         SolicitudPropia solicitud = propia(identidad, idSolicitud, "aplicarPdf");
         if (!puedeDescargarPdf(solicitud)) {
             throw rechazo(identidad, "aplicarPdf", Long.valueOf(idSolicitud), "ESTATUS_NO_PERMITE_PDF",
-                    "Solo se puede descargar el PDF de solicitudes autorizadas");
+                    "Solo se puede descargar el PDF de solicitudes autorizadas dentro del plazo de aplicacion");
         }
         try {
             solicitanteRepository.aplicarDeduccion(identidad, idSolicitud);
@@ -235,7 +235,8 @@ public class SolicitanteService {
     }
 
     static boolean puedeDescargarPdf(SolicitudPropia solicitud) {
-        return Integer.valueOf(ESTATUS_AUTORIZADO).equals(solicitud.getIdEstatus());
+        return Integer.valueOf(ESTATUS_AUTORIZADO).equals(solicitud.getIdEstatus())
+                && solicitud.isAplicacionAbierta();
     }
 
     public String nombreEstatusDeduccion(Integer idEstatus) {

@@ -1099,8 +1099,7 @@ const PanelSolicitante = {
           <thead><tr>${columnas.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead>
           <tbody>${cuerpo}</tbody>
         </table>
-      </div>
-      <p class="tabla-sii-pie">Mostrando ${filas.length} ${filas.length === 1 ? 'registro' : 'registros'}</p>`;
+      </div>`;
   },
 
   botonVer(idSolicitud) {

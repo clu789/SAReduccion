@@ -243,7 +243,13 @@ CREATE OR REPLACE PACKAGE BODY PKG_SOLICITUDES_CORE AS
     c.id_periodo,pe.descripcion AS periodo_descripcion,c.anio,
     c.fecha_inicio_solicitudes,c.fecha_fin_solicitudes,
     CASE WHEN TRUNC(SYSDATE) BETWEEN TRUNC(c.fecha_inicio_solicitudes) AND TRUNC(c.fecha_fin_solicitudes)
-         THEN 'S' ELSE 'N' END AS recepcion_abierta
+         THEN 'S' ELSE 'N' END AS recepcion_abierta,
+    -- La deduccion autorizada solo puede aplicarse (descarga de PDF) dentro de
+    -- la ventana operativa: entre el inicio de solicitudes y
+    -- fecha_limite_aplicacion, con la fecha del servidor Oracle. aplicar_propia
+    -- vuelve a validar el limite superior antes de cambiar el estado.
+    CASE WHEN TRUNC(SYSDATE) BETWEEN TRUNC(c.fecha_inicio_solicitudes) AND TRUNC(c.fecha_limite_aplicacion)
+         THEN 'S' ELSE 'N' END AS aplicacion_abierta
    FROM Solicitudes s
     JOIN Estatus_Solicitudes es ON es.id_estatus_solicitud=s.id_estatus_solicitud
     JOIN Tipo_Solicitudes t ON t.id_tipo_solicitud=s.id_tipo_solicitud

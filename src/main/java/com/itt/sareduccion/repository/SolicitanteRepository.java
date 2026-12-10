@@ -71,7 +71,8 @@ public class SolicitanteRepository {
                 intOrNull(resultSet.getObject(12)),
                 dateOrNull(resultSet.getDate(13)),
                 dateOrNull(resultSet.getDate(14)),
-                "S".equals(resultSet.getString(15))));
+                "S".equals(resultSet.getString(15)),
+                "S".equals(resultSet.getString(16))));
     }
 
     public List<HistorialPropio> historial(IdentidadSolicitante identidad) {

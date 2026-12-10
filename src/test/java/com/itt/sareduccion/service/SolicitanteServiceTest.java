@@ -162,6 +162,27 @@ class SolicitanteServiceTest {
     }
 
     @Test
+    void descargaPdfSoloAutorizadaDentroDelPlazoDeAplicacion() {
+        when(repository.solicitudes(ESTUDIANTE)).thenReturn(Arrays.asList(
+                solicitud(10L, 2, true, true), solicitud(11L, 2, true, false), solicitud(12L, 1, true, true)));
+        when(repository.historial(ESTUDIANTE)).thenReturn(Collections.<HistorialPropio>emptyList());
+        when(repository.deducciones(ESTUDIANTE)).thenReturn(Collections.<DeduccionPropia>emptyList());
+
+        List<Seguimiento> seguimiento = service.seguimiento(ESTUDIANTE);
+        assertTrue(seguimiento.get(0).isPuedeDescargarPdf());
+        assertFalse(seguimiento.get(1).isPuedeDescargarPdf());
+        assertFalse(seguimiento.get(2).isPuedeDescargarPdf());
+
+        service.aplicarPorPdf(ESTUDIANTE, 10L);
+        verify(repository).aplicarDeduccion(ESTUDIANTE, 10L);
+
+        assertThrows(ReglaNegocioException.class, () -> service.aplicarPorPdf(ESTUDIANTE, 11L));
+        assertThrows(ReglaNegocioException.class, () -> service.aplicarPorPdf(ESTUDIANTE, 12L));
+        verify(repository, never()).aplicarDeduccion(ESTUDIANTE, 11L);
+        verify(repository, never()).aplicarDeduccion(ESTUDIANTE, 12L);
+    }
+
+    @Test
     void traduceErroresDeOracleAlRetirar() {
         when(repository.solicitudes(ESTUDIANTE)).thenReturn(Collections.singletonList(solicitud(10L, 1, true)));
         doThrow(new DataIntegrityViolationException("ORA", new SQLException("Plazo", "72000", 20860)))
@@ -276,9 +297,13 @@ class SolicitanteServiceTest {
     }
 
     private SolicitudPropia solicitud(long id, int estatus, boolean recepcionAbierta) {
+        return solicitud(id, estatus, recepcionAbierta, true);
+    }
+
+    private SolicitudPropia solicitud(long id, int estatus, boolean recepcionAbierta, boolean aplicacionAbierta) {
         return new SolicitudPropia(id, 900002L, 1, estatus, LocalDateTime.now(), LocalDateTime.now(),
                 "ESTATUS_" + estatus, "Hijo de trabajador", 1L, 2, "Enero-Junio", 2026,
-                LocalDate.now().minusDays(7), LocalDate.now().plusDays(14), recepcionAbierta);
+                LocalDate.now().minusDays(7), LocalDate.now().plusDays(14), recepcionAbierta, aplicacionAbierta);
     }
 
     private HistorialPropio historial(long idSolicitud, int estatus, String comentario, boolean administrativo) {
